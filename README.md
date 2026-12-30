@@ -2,7 +2,7 @@
 
 从学府路的校名石墙走进去，跟着背书包的同学穿过弘毅广场，再拐进至真楼前的连廊。
 
-**[在线漫游](https://jiangwen-dong.github.io/High-School/)**　·　**[下载离线网页](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-offline.html)**　·　[1080p 成片](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4)　·　[720p 分享版](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
+**[在线漫游](https://jovenqvq.github.io/High-School/)**　·　**[下载离线网页](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-offline.html)**　·　[1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4)　·　[720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
 
 ![学府校区的三维导览首页](docs/campus.jpg)
 
@@ -10,7 +10,7 @@
 
 ## 从学生视角出发
 
-打开[在线校园](https://jiangwen-dong.github.io/High-School/)，或用支持 WebGL 2 的浏览器打开离线网页。点击右上角的「学生视角」可连看四段步行镜头，约 30 秒。拖动画面可以转头，滚轮或双指缩放，点指南针回正。行走时点「退出步行」可回到出发前的位置。
+打开[在线校园](https://jovenqvq.github.io/High-School/)，或用支持 WebGL 2 的浏览器打开离线网页。点击右上角的「学生视角」可连看四段步行镜头，约 30 秒。拖动画面可以转头，滚轮或双指缩放，点指南针回正。行走时点「退出步行」可回到出发前的位置。
 
 ![穿过校门、沿广场步道行走、穿过教学连廊、转进楼间庭院](docs/first-person.jpg)
 
@@ -33,11 +33,11 @@
 
 | 版本 | 网页 | 成片 |
 | --- | --- | --- |
-| v3 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4) · [720p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4) |
-| v2 · 90 秒 | [教学与运动版](archive/v2/) | [1080p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) · [720p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) |
-| v1 · 60 秒 | [初版](archive/v1/) | [1080p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v1-1080p.mp4) · [720p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v1-720p.mp4) |
+| v3 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4) |
+| v2 · 90 秒 | [教学与运动版](archive/v2/) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) |
+| v1 · 60 秒 | [初版](archive/v1/) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v1-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v1-720p.mp4) |
 
-所有影片都在 [GitHub Releases](https://github.com/Jiangwen-Dong/High-School/releases/tag/v3.0.0)，并附有 [SHA-256 校验值](docs/SHA256SUMS.txt)。克隆仓库可直接打开三版网页。
+所有影片都在 [GitHub Releases](https://github.com/JovenQvQ/High-School/releases/tag/v3.0.0)，并附有 [SHA-256 校验值](docs/SHA256SUMS.txt)。克隆仓库可直接打开三版网页。
 
 ## 实景参考与模型范围
 

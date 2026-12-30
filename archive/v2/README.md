@@ -4,8 +4,8 @@
 
 打开同目录的 [index.html](index.html) 即可离线漫游。三维场景、配乐、字体和视频导出功能都已内嵌在这个文件里。使用支持 WebGL 2 和 H.264 编码的新版 Chrome，可直接在本机生成影片。
 
-- [1080p 成片](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) 由网页导出，时长 90 秒，每秒 30 帧，共 2,700 帧，含中文字幕与原创器乐配乐。
-- [720p 分享版](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) 由全高清成片压缩，保留相同配乐和字幕，便于手机传看。
+- [1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) 由网页导出，时长 90 秒，每秒 30 帧，共 2,700 帧，含中文字幕与原创器乐配乐。
+- [720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) 由全高清成片压缩，保留相同配乐和字幕，便于手机传看。
 
 ## 成片复核
 
