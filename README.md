@@ -2,7 +2,7 @@
 
 从学府路的校名石墙走进去，跟着背书包的同学穿过弘毅广场，再拐进至真楼前的连廊。
 
-**[在线漫游](https://jovenqvq.github.io/High-School/)**　·　**[下载离线网页](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-offline.html)**　·　[1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4)　·　[720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
+**[在线漫游](https://jovenqvq.github.io/High-School/)**　·　[近看广场雕像](https://jovenqvq.github.io/High-School/#plaza)　·　**[下载离线网页](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-offline.html)**　·　[1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-1080p.mp4)　·　[720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
 
 ![学府校区的三维导览首页](docs/campus.jpg)
 
@@ -25,19 +25,26 @@
 | 01:25–01:46 | 篮球场、乒乓球场、足球场 | 篮下运球、球台特写和中圈练习 |
 | 01:46–02:00 | 集体跑操与尾声 | 两队同学跑过直道，镜头在夕阳中升起 |
 
+[![弘毅广场的白石雕像、花坛与旗杆](docs/plaza.jpg)](https://jovenqvq.github.io/High-School/#plaza)
+
+点「弘毅广场」下的「近看雕像」，拖动画面可以观察衣褶、书卷与手势。再次点击或点指南针回到广场全景。
+
 用空格播放或暂停，用左右方向键换站。点「地点目录」或缩略图直达场景。进入初中部或高中部后，点楼名近看门牌。点标题下的文字可读地点介绍。
 
 ## 生成视频
 
-在桌面版 Chrome 中点「导出视频」，选择分辨率、字幕和声音。等进度结束后点「保存到本地」。网页始终按预设完整路线导出，临时转头、缩放和选站不会改变视频。浏览器缺少 H.264 编码能力时，可直接下载已生成的影片。
+点右上角「导出视频」或下载图标，选择分辨率、字幕和声音。触屏设备优先使用 720p，电脑优先使用 1080p。点「生成 MP4」后保持页面在前台，完成后点「保存到本地」。支持文件分享的浏览器还可点「分享视频」打开系统分享菜单。
+
+网页按预设的 17 站完整路线导出，临时转头、缩放和选站不会改变视频。自定义导出需要浏览器支持 WebCodecs 与 H.264 编码。设备不支持或性能不足时，联网点「下载成片」旁的 720p 或 1080p，即可获取带字幕和配乐的完整版。
 
 | 版本 | 网页 | 成片 |
 | --- | --- | --- |
-| v3 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4) |
+| v3.1 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-720p.mp4) |
+| v3 · 120 秒 | [学生视角初版](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-offline.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4) |
 | v2 · 90 秒 | [教学与运动版](archive/v2/) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) |
 | v1 · 60 秒 | [初版](archive/v1/) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v1-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v1-720p.mp4) |
 
-所有影片都在 [GitHub Releases](https://github.com/JovenQvQ/High-School/releases/tag/v3.0.0)，并附有 [SHA-256 校验值](docs/SHA256SUMS.txt)。克隆仓库可直接打开三版网页。
+各版影片见 [GitHub Releases](https://github.com/JovenQvQ/High-School/releases)。[SHA-256 校验值](docs/SHA256SUMS.txt)覆盖上表各版附件。
 
 ## 实景参考与模型范围
 
@@ -54,12 +61,14 @@ npm ci
 npm run build
 npm test
 npm run test:walk
+npm run test:devices -- android local 720
 npm run render
 ```
 
 - `src/tour.js` 定义机位、文案、步行节奏与时间线。`src/app.js` 处理交互，`src/film.js` 负责字幕与视频封装。
+- `src/monument.js` 构建弘毅广场的石雕、基座和花坛边缘。
 - `src/wings.js`、`src/ground.js`、`src/precinct.js` 分别处理教学楼与连廊、校园地面、道路和庭院。其他模型见 `src/`。
 - `assets/` 含原始配乐、环境声、混音、字体及第三方许可。配乐和环境声由 Sound 生成。更新混音时先执行 `npm run mix`，该步骤需要 FFmpeg，可通过 `FFMPEG` 指定路径。已有的 AAC 可直接打包。
-- `scripts/check.cjs` 检查交互、步行和跑道，截图与导出的影片保存在 `output/`。详见[复核记录](docs/verification.md)。
+- `scripts/check.cjs` 检查交互、步行和跑道，截图与导出的影片保存在 `output/`。`scripts/devices.cjs` 使用桌面及触屏配置测试本地网页或线上地址。详见[复核记录](docs/verification.md)。
 
 网页使用 [Three.js](assets/Three-LICENSE.txt)、[mp4-muxer](assets/MP4-LICENSE.txt) 与[马善政字体子集](assets/OFL.txt)。版权及许可说明也已嵌入 HTML。

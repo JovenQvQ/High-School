@@ -1,7 +1,8 @@
+import {addMonument} from './monument.js'
 import {landscape,sitePlan} from './precinct.js'
 import {courts} from './courts.js'
 import * as T from 'three'
-import {r,tau,pi,V,C,canvas,map,geo} from './kit.js'
+import {r,rng,tau,pi,V,C,canvas,map,geo} from './kit.js'
 function leaves(detailed){
  const points=[],indices=[],colors=[]
  function puff(x,y,z,s,detail){
@@ -29,7 +30,7 @@ function leaves(detailed){
  }
  return g
 }
-export function grounds(k){
+export function grounds(k,resolution){
  const {scene,box,slab,face,put,cyl,ao,orb,sign,noiseTex,base}=k
  function repeated(c,nx,nz){
   let tex=map(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(nx,nz)
@@ -45,7 +46,7 @@ export function grounds(k){
  const park=noiseTex(512,45)
  for(let j=0;j<9000;j++){park.fillStyle='rgba(88,140,45,'+(.05+r()*.15)+')';park.fillRect(r()*512,r()*512,r()*13,r()*10)}
  slab(220,-1,130,2900,2900,repeated(park,120,120),0x7d9e58)
- sitePlan(k)
+ sitePlan(k,resolution)
  // In front of the classroom arcades, the paved plaza is separated from
  // the buildings by two asphalt drives. Keep the south gate approach open.
  slab(165,.16,134,62,148,repeated(paving,8,19),0xeee8dc)
@@ -148,26 +149,20 @@ export function grounds(k){
   for(let j=0;j<38;j++)bush(165+s*(47+2.2*j),229,1.9,1.27,1.27)
  }
  const X=165,Z=160
- cyl(X,.35,Z,9,.39,0xd1c8b5);cyl(X,.57,Z,8.7,.13,0x61843a);cyl(X,.65,Z,5.76,.16,0xebe4d8)
+ addMonument(k,X,Z)
+ const bloom=rng(853)
  for(let i=0;i<1340;i++){
   let a=r()*tau,R=5.83+r()*2.83
   if(Math.abs(Math.cos(a))<.164)continue
-  put(flowers,R>7.82?(r()<.4?0xff9e05:0xffcb18):(r()<.5?0xe22d12:0xfc391d),X+Math.cos(a)*R,.77+r()*.18,Z+Math.sin(a)*R,.26,.29,.22)
+  const col=R>7.82?(r()<.4?0xff9e05:0xffcb18):(r()<.5?0xe22d12:0xfc391d),y=.77+r()*.18
+  if(Math.abs(Math.cos(a)*R)<1.92)continue
+  const bx=X+Math.cos(a)*R,bz=Z+Math.sin(a)*R
+  put(flowers,bloom()<.5?0x356129:0x5a7b25,bx,y-.095,bz,.235,.18,.226)
+  for(let n=0;n<3;n++){
+   const size=.065+bloom()*.061,t=a+n*tau/3
+   put(flowers,col,bx+Math.sin(t)*.106,y+.028+bloom()*.069,bz+Math.cos(t)*.106,size,size*.87,size,t)
+  }
  }
- for(let s of [-1,1])box(X,.605,Z+s*7.1,2.45,.19,4.2,0xe8e1d7)
- box(X,.93,Z,3.9,.52,3.25,0xd6cfc5);box(X,1.34,Z,3.29,.4,2.68,0xeae6df)
- const marble=0xfff9eb
- const g=new T.LatheGeometry([[.01,.04],[.97,.05],[.74,.65],[.79,1.22],[.71,2.35],[.8,3.13],[.65,3.46],[.32,3.71],[.01,3.74]].map(([x,y])=>new T.Vector2(x,y)),24)
- put(g,marble,X,1.45,Z,1,1,.81)
- for(let s of [-1,1]){
-  orb(X+s*.74,4.1,Z+.12,.38,1.04,.43,marble,0,-.25,s*.084)
-  orb(X+s*.47,4.21,Z+.56,.38,.34,.61,marble,s*.95,.13)
-  orb(X+s*.31,2.7,Z+.48,.16,1.15,.087,marble,0,-.09,.2)
- }
- orb(X,5.34,Z+.11,.393,.52,.42,marble)
- orb(X,5.84,Z-.05,.292,.16,.29,marble)
- orb(X,5.03,Z+.43,.245,.58,.147,marble,0,-.14)
- orb(X,5.33,Z+.51,.068,.1,.092,marble)
  for(let j=0;j<3;j++)box(X,.29+j*.19,103,6-.54*j,.21,4.6-j*.5,0xc7c0b5)
  cyl(X,10.42,103,.11,20,0xcbc8bb);orb(X,20.5,103,.156,.156,.156,0xf7c349)
  const f=canvas(600,400);f.fillStyle='#ee1712';f.fillRect(0,0,600,400);f.fillStyle='#ffdf00'

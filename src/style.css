@@ -55,6 +55,7 @@ aside{right:var(--pad);top:49%;transform:translateY(-50%);display:grid;justify-i
 .tools button:hover{transform:none}
 #pins[aria-pressed=false]{opacity:.48}
 #north{height:53px;width:53px;border-radius:50%;position:relative;display:grid;gap:0;align-content:center;justify-items:center}
+#needle{display:grid;justify-items:center;pointer-events:none}
 #north svg{width:24px;height:30px;margin-top:-1px}
 #north span{font:700 10px/1 Arial}
 footer{left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),clamp(26px,4.1vh,60px));width:min(82vw,1120px);color:#fff;pointer-events:none}
@@ -205,5 +206,42 @@ aside{display:flex;right:18px;top:77px}.tools{display:flex}.tools button{height:
 .walking #story{text-shadow:0 0 6px #fff,0 0 16px #fff}
 @media(max-width:900px){#walk{height:36px;font-size:13px;padding:0 11px;gap:5px}#walk svg{width:17px}#brand small,#brand i{display:none}}
 @media(max-width:530px){#brand span{display:none}#walk{gap:3px;padding:0 9px;font-size:12px}#walkTag{font-size:10px;margin-bottom:6px;padding:4px 9px}}
-@media(max-width:389px){#export b{display:none}#export{width:36px;padding:0}}
+@media(max-width:389px){#export b span{display:none}}
 @media(max-height:520px) and (orientation:landscape){#walkTag{display:none}}
+.res input:disabled+span{opacity:.48;cursor:not-allowed}
+#render:disabled{opacity:.6;cursor:wait}
+#premade{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:17px;border-top:1px solid #d4e0e0;padding-top:12px;font-size:13px;color:#536970}
+#premade span{margin-right:auto}
+#premade a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:50px;font-weight:600;color:#1d5d69;text-underline-offset:3px}
+#compat{width:100%}
+#warning:empty{display:none}
+#walk,#export,#brand{white-space:nowrap;flex-shrink:0}
+@media(max-width:405px){nav{gap:5px}#export{padding:0 10px}}
+@media(max-width:359px){:root{--pad:12px}#brand svg{width:25px}nav{gap:4px}#walk{padding:0 7px}#intro{top:72px}}
+@media(max-height:520px) and (orientation:landscape){
+ header{left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+ aside{right:max(18px,env(safe-area-inset-right));top:70px}
+ #north{display:grid;height:34px;width:34px}#north svg{height:19px}#north span{font-size:8px}
+ #intro{left:max(18px,env(safe-area-inset-left));top:55px;max-width:48vw}
+ #story{max-width:46vw}
+ footer{bottom:max(4px,env(safe-area-inset-bottom));width:min(90vw,750px)}
+ #make{max-height:94dvh;padding:16px 22px;width:min(560px,92vw)}
+ #make h2{font-size:21px;margin:0 0 4px}#make .kicker{display:none}
+ #make .close{top:11px;right:14px}
+ #make .sub{margin:0 0 8px;font-size:13px}
+ #options{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+ .res{grid-row:span 2;margin:0}.res span{padding:10px 0;font-size:13px}
+ .setting{font-size:13px;margin:0}
+ #render{grid-column:1/-1}#make .wide{margin-top:6px;min-height:38px;padding:8px 0}
+ #premade{margin-top:9px;padding-top:4px}
+}
+@media(max-width:375px),(max-height:600px){
+ .sculpture #story{display:none}
+}
+
+@media(max-width:359px){
+ #export b{display:none}#export{width:36px;padding:0}
+ #premade span{width:100%}
+}
+#boot #premade{margin:0 16px;justify-content:center}
+#boot p{max-width:min(92vw,540px);text-align:center}

@@ -60,10 +60,10 @@ function texture(ctx) {
   return map;
 }
 
-function surface() {
-  const c = makeCanvas(2048,4096);
-  c.translate(1024,2048);
-  c.scale(2048/100,4096/182);
+function surface(size) {
+  const c = makeCanvas(size/2,size);
+  c.translate(size/4,size/2);
+  c.scale(size/200,size/182);
   function oval(r,fill,stroke,weight=.085) {
     c.beginPath();
     c.arc(0,-STRAIGHT,r,Math.PI,TAU);
@@ -190,12 +190,12 @@ function surface() {
   tile.putImageData(pixels,0,0);
   c.resetTransform();
   c.fillStyle=c.createPattern(tile.canvas,'repeat');
-  c.fillRect(0,0,2048,4096);
+  c.fillRect(0,0,size/2,size);
   return texture(c);
 }
 
-export function addField(scene) {
-  const floor = new T.Mesh(fieldGeometry(),new T.MeshLambertMaterial({ map:surface() }));
+export function addField(scene,size) {
+  const floor = new T.Mesh(fieldGeometry(),new T.MeshLambertMaterial({ map:surface(size) }));
   floor.rotation.x=-Math.PI/2;
   floor.position.y=.08;
   floor.receiveShadow=true;

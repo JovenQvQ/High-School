@@ -2,7 +2,7 @@ import {Vector3, MathUtils} from 'three'
 import {createWorld} from './world.js'
 import {schoolNames,schoolFront} from './wings.js'
 import {duration,scenes,poseAt,indexAt,cuts,outro,walkStops,endOf,blendAt} from './tour.js'
-import {produce,soundtrack} from './film.js'
+import {produce,soundtrack,encoderFor} from './film.js'
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
 const icons={
  walk:'<circle cx="13" cy="4" r="2"/><path d="m5 12 2-3 4.5-2 3 4 4 1M12 8l-2 6 4 2.5L16 22m-6-8-2 5-4 2"/>',
@@ -34,12 +34,12 @@ const pad=n=>String(Math.floor(n)).padStart(2,'0'),time=t=>pad(t/60)+':'+pad(t%6
 const {clamp,lerp}=MathUtils
 async function boot(){
  await document.fonts.load('54px LXBrush')
- const w=createWorld(el),track=soundtrack(),music=new Audio(track.url)
+ const touch=matchMedia('(pointer:coarse)').matches
+ const w=createWorld(el,touch),track=soundtrack(),music=new Audio(track.url)
  let sec=0,current=-1,playing=false,anchor=0,epoch=0,custom=false,dirty=true,labels=true,enabled=true,exporting=false,ac=null
- let selectedTower=-1,pose=poseAt(0),detailMode=false,pausedAuto=false
+ let selectedDetail=-1,pose=poseAt(0),detailMode=false,pausedAuto=false
  let walkingOnly=false,returnTime=0,heading=0,elevation=0,zoom=1
  const stops=[],markers=[],P=new Vector3()
- const touch=matchMedia('(pointer:coarse)').matches
  if(touch){$('hint').textContent='滑动旋转视角　·　双指缩放';document.querySelector('.help span').innerHTML=svg('touch')}
  function updateHint(){
   const compact=touch||innerWidth<720
@@ -49,8 +49,9 @@ async function boot(){
   if(exporting)return
   updateHint()
   document.querySelector('.help span').innerHTML=svg(touch||innerWidth<720?'touch':'mouse')
-  const ratio=Math.min(devicePixelRatio,1.75,Math.sqrt(3500000/(innerWidth*innerHeight)))
+  const ratio=Math.min(devicePixelRatio,1.75,Math.sqrt((touch?1350000:3500000)/(innerWidth*innerHeight)))
   w.size(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio))
+  if(scenes[current]?.monument&&selectedDetail>=0)pose[6]=monumentView()[6]
   dirty=true
  }
  w.size(432,238)
@@ -79,25 +80,35 @@ async function boot(){
   }
   $('list').append(g)
  }
- function focusTower(index){
+ function monumentView(){
+  const lens=clamp(43+18*(1.32-w.camera.aspect),innerHeight<530?51:43,58)
+  return [162.9,3.58,171.18,165,3.52,160,lens]
+ }
+ function focusDetail(index){
   pause()
-  if(index===selectedTower){restoreTower();return}
+  if(index===selectedDetail){dissolve();restoreDetail();draw();return}
   dissolve()
-  const d=scenes[current].dept,[X,,Z]=schoolFront(d,index),sg=d?-1:1
-  const offset=index===0?6:index===1?1:-5
-  pose=adapted([X+sg*42,17.7,Z+offset,X,14.9,Z,42])
-  custom=true;selectedTower=index
+  if(scenes[current].monument){
+   document.body.classList.add('sculpture')
+   pose=monumentView()
+  }else{
+   const d=scenes[current].dept,[X,,Z]=schoolFront(d,index),sg=d?-1:1
+   const offset=index===0?6:index===1?1:-5
+   pose=adapted([X+sg*42,17.7,Z+offset,X,14.9,Z,42])
+  }
+  custom=true;selectedDetail=index
   all('#buildings button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
  }
- function restoreTower(){
-  selectedTower=-1;custom=false;dirty=true
+ function restoreDetail(){
+  selectedDetail=-1;custom=false;dirty=true
+  document.body.classList.remove('sculpture')
   all('#buildings button').forEach(b=>b.setAttribute('aria-pressed','false'))
  }
  resize();window.addEventListener('resize',resize)
  function showPins(){
   const seen=[]
   for(let {m,i} of markers){
-   if(!labels||playing||selectedTower>=0||(!custom&&current!==0)||i===current||(!custom&&i>9)){m.hidden=true;continue}
+   if(!labels||playing||selectedDetail>=0||(!custom&&current!==0)||i===current||(!custom&&i>9)){m.hidden=true;continue}
    const loc=scenes[i].anchor;P.set(...loc).project(w.camera)
    let x=(1+P.x)*innerWidth/2,y=(1-P.y)*innerHeight/2
    const line=innerWidth<700?22:clamp(innerHeight*.042,25,44)
@@ -121,11 +132,12 @@ async function boot(){
    $('story').textContent=s.caption
    $('photoProof').hidden=s.name!=='学生公寓'
    $('note').hidden=!s.note;$('note').textContent=s.note||''
-   $('buildings').hidden=s.dept===undefined
+   const details=s.monument?[['近看雕像']]:schoolNames[s.dept]||[]
+   $('buildings').hidden=!details.length
    $('buildings').replaceChildren()
-   if(s.dept!==undefined)schoolNames[s.dept].forEach(([name],j)=>{
+   details.forEach(([name],j)=>{
     const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false')
-    b.onclick=()=>focusTower(j);$('buildings').append(b)
+    b.onclick=()=>focusDetail(j);$('buildings').append(b)
    })
    all('#list button').forEach((b,j)=>b.setAttribute('aria-current',String(i===j)))
    $('detailTitle').textContent=s.name
@@ -159,7 +171,7 @@ async function boot(){
   }else if(!custom)pose=adapted(poseAt(sec))
   w.render(sec,pose);showPins()
   const angle=Math.atan2(pose[0]-pose[3],pose[2]-pose[5])*180/Math.PI
-  $('north').style.rotate=angle+'deg';dirty=false
+  $('needle').style.rotate=angle+'deg';dirty=false
  }
  function playback(){
   const end=sec>=duration
@@ -174,7 +186,7 @@ async function boot(){
  }
  function start(){
   if(sec>=duration){sec=0}
-  restoreTower();playing=true;epoch=performance.now();anchor=sec;playback();dirty=true
+  restoreDetail();playing=true;epoch=performance.now();anchor=sec;playback();dirty=true
  }
  function toggle(){if(playing)pause();else start()}
  function dissolve(milliseconds=440){
@@ -188,6 +200,7 @@ async function boot(){
  function walkMode(active){
   walkingOnly=active
   $('walk').setAttribute('aria-pressed',String(active))
+  $('walk').setAttribute('aria-label',active?'退出步行':'学生视角')
   $('walk').title=active?'退出学生视角':'连续播放四段学生视角'
   $('walk').querySelector('b').textContent=active?'退出步行':'学生视角'
  }
@@ -199,10 +212,10 @@ async function boot(){
  function jump(i){
   if(exporting)return
   walkMode(false);resetHead()
-  dissolve();pause();restoreTower();sec=scenes[(i+scenes.length)%scenes.length].start;draw();playback()
+  dissolve();pause();restoreDetail();sec=scenes[(i+scenes.length)%scenes.length].start;draw();playback()
  }
  function seek(t){
-  walkMode(false);restoreTower();sec=clamp(t,0,duration);anchor=sec;epoch=performance.now();dirty=true
+  walkMode(false);restoreDetail();sec=clamp(t,0,duration);anchor=sec;epoch=performance.now();dirty=true
   if(sec>=duration)pause()
   if(playing&&enabled)music.currentTime=sec
   if(!playing)playback()
@@ -240,7 +253,7 @@ async function boot(){
   const [x,y,z,X,Y,Z,f]=pose,dist=Math.hypot(x-X,y-Y,z-Z)
   const yaw=Math.atan2(x-X,z-Z)-dx*.005
   const pitch=clamp(Math.asin((y-Y)/dist)+dy*.004,-.1,1.415)
-  const radius=clamp(dist*scale,10,560)
+  const radius=clamp(dist*scale,scenes[current].monument?4:10,560)
   const px=X+Math.sin(yaw)*Math.cos(pitch)*radius,pz=Z+Math.cos(yaw)*Math.cos(pitch)*radius
   let py=Math.max(2.6,Y+Math.sin(pitch)*radius)
   const inWing=(px>31&&px<122||px>208&&px<293)&&pz>78&&pz<192
@@ -273,7 +286,7 @@ async function boot(){
   if(labels&&current>0)custom=true
   dirty=true
  }
- $('north').onclick=()=>{dissolve();resetHead();restoreTower()}
+ $('north').onclick=()=>{dissolve();resetHead();restoreDetail()}
  $('brand').onclick=$('reset').onclick=()=>jump(0)
  $('prev').onclick=()=>jump(current-1);$('next').onclick=()=>jump(current+1)
  $('seek').oninput=e=>seek(+e.target.value)
@@ -290,7 +303,12 @@ async function boot(){
  function open(id){pause();$(id).showModal()}
  $('directory').onclick=()=>open('places')
  $('info').onclick=$('story').onclick=()=>open('about')
- $('export').onclick=()=>{$('score').checked=enabled;open('make')}
+ $('export').onclick=()=>{
+  if(exporting)return
+  $('score').checked=enabled
+  open('make')
+  $('make').scrollTop=0
+ }
  all('dialog').forEach(d=>{
   d.querySelector('.close').onclick=()=>d.close()
   d.onclose=()=>{if(exporting)ac?.abort()}
@@ -307,14 +325,36 @@ async function boot(){
   if(document.hidden&&playing){pause();pausedAuto=true}
   else if(!document.hidden&&pausedAuto){pausedAuto=false;start()}
  }
- let downloadUrl
+ const resolutions=all('[name=size]')
+ Promise.all(resolutions.map(el=>encoderFor(+el.value))).then(configs=>{
+  resolutions.forEach((el,i)=>el.disabled=!configs[i])
+  const choice=touch||innerWidth<720?1:0
+  const supported=configs.some(Boolean)
+  if(supported)resolutions[configs[choice]?choice:1-choice].checked=true
+  $('render').disabled=!supported
+  $('compat').hidden=supported
+  $('options').hidden=!supported
+ })
+ let downloadUrl,shareFile
  function state(id){
   for(let name of ['options','working','done'])$(name).hidden=name!==id
+  $('premade').hidden=id!=='options'
+  $('make').scrollTop=0
  }
- $('again').onclick=()=>state('options')
+ $('again').onclick=()=>{
+  if(downloadUrl)URL.revokeObjectURL(downloadUrl)
+  downloadUrl=shareFile=null
+  $('save').removeAttribute('href')
+  $('warning').textContent=''
+  state('options')
+ }
+ $('share').onclick=async()=>{
+  try{await navigator.share({files:[shareFile]})}
+  catch(err){if(err.name!=='AbortError')$('warning').textContent='无法分享，请点「保存到本地」。'}
+ }
  $('stop').onclick=()=>ac?.abort()
  $('render').onclick=async()=>{
-  if(exporting)return
+  if(exporting||$('render').disabled)return
   let width=+document.querySelector('[name=size]:checked').value,music=$('score').checked,titles=$('captions').checked
   $('warning').textContent='';state('working')
   pause();ac=new AbortController();exporting=true
@@ -327,6 +367,11 @@ async function boot(){
    if(downloadUrl)URL.revokeObjectURL(downloadUrl)
    downloadUrl=URL.createObjectURL(video)
    $('save').href=downloadUrl;$('save').download='濂溪区第一中学·学府校区-'+width*9/16+'p.mp4'
+   $('share').hidden=true
+   if(navigator.canShare&&navigator.share){
+    shareFile=new File([video],$('save').download,{type:'video/mp4'})
+    try{$('share').hidden=!navigator.canShare({files:[shareFile]})}catch{}
+   }
    $('stats').textContent=width+' × '+width*9/16+'　·　'+(video.size/1048576).toFixed(1)+' MB　·　'+(music?'含配乐':'静音')
    state('done')
   }catch(err){
@@ -334,7 +379,9 @@ async function boot(){
    state('options')
   }finally{exporting=false;resize();draw()}
  }
- draw();requestAnimationFrame(tick)
+ draw()
+ if(location.hash==='#plaza'){jump(scenes.findIndex(s=>s.monument));focusDetail(0);draw()}
+ requestAnimationFrame(tick)
  $('boot').style.opacity=0;$('boot').style.pointerEvents='none';setTimeout(()=>$('boot').hidden=true,480)
  window.ready=true
  if(new URLSearchParams(location.search).has('inspect')){window.show=(t,p)=>w.render(t,p||poseAt(t));window.testAudio=music;window.pose=()=>pose.slice();window.tour={scenes,cuts,poseAt,duration}
@@ -359,5 +406,6 @@ async function boot(){
 }
 boot().catch(e=>{
  console.error(e)
- $('boot').querySelector('p').textContent='无法载入三维场景，请用开启图形加速的新版 Chrome 浏览器打开。'
+ $('boot').querySelector('p').textContent='请启用 WebGL 2 和图形加速后重新加载，也可以直接下载影片。'
+ $('boot').append($('premade'))
 })

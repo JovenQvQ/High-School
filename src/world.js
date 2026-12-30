@@ -69,7 +69,7 @@ function distance(k){
   for(let h of hills)h.material.color.set(0xffffff).lerp(new C(0xffba9b),glow*.59)
  }
 }
-export function createWorld(el){
+export function createWorld(el,touch){
  const renderer=new T.WebGLRenderer({canvas:el,antialias:true,stencil:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.45,2500)
  scene.fog=new T.Fog(0xd2e5ec,188,802)
@@ -77,12 +77,16 @@ export function createWorld(el){
  sun.target.position.set(220,0,133);sun.position.set(-59,414,370)
  scene.add(hemi,sun,sun.target)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
- sun.castShadow=true;sun.shadow.mapSize.set(4096,4096)
+ // Cap the largest textures on touch devices. Leave space for two export
+ // canvases and the encoder while keeping the same geometry and timeline.
+ const limit=Math.min(renderer.capabilities.maxTextureSize,touch?3072:4096)
+ const resolution=limit>=4096?4096:limit>=3072?3072:2048
+ sun.castShadow=true;sun.shadow.mapSize.set(resolution,resolution)
  Object.assign(sun.shadow.camera,{left:-342,right:344,top:273,bottom:-237,far:1100,near:120})
  sun.shadow.bias=.00000;sun.shadow.normalBias=.132
  const k=kit(scene)
- architecture(k);venues(k);const flag=grounds(k)
- const field=new T.Group();field.position.set(484,0,274);scene.add(field);addField(field)
+ architecture(k);venues(k);const flag=grounds(k,resolution)
+ const field=new T.Group();field.position.set(484,0,274);scene.add(field);addField(field,resolution)
  const students=addStudents(scene),env=distance(k)
  k.finish()
  const warm=new C(0xffb376),clear=new C(0xfff1da),fog=new C(0xc6dee8),apricot=new C(0xffd7ac)

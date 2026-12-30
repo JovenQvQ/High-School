@@ -1,4 +1,4 @@
-import {ArrayBufferTarget,Muxer} from 'mp4-muxer'
+import {ArrayBufferTarget,StreamTarget,Muxer} from 'mp4-muxer'
 import {scenes,poseAt,indexAt,duration,cuts,blendAt,outro as finale} from './tour.js'
 import {canvas} from './kit.js'
 const clamp=t=>Math.min(1,Math.max(0,t))
@@ -18,9 +18,14 @@ export function captions(c,t){
  let fade=smooth(local/.65)*smooth((end-t)/.59)
  c.save()
  c.scale(c.canvas.width/1920,c.canvas.height/1080)
- const shade=c.createLinearGradient(0,i===0?462:570,0,1080)
- shade.addColorStop(0,'rgba(4,21,36,0)');shade.addColorStop(1,'rgba(5,19,34,'+(outro ? .78 : .67)+')')
- if(s.walk)c.globalAlpha=smooth((end+.23-t)/.88)
+ // A walk ends with the shade fully clear. Bring it back with the next
+ // dissolve instead of darkening the lower half in a single frame.
+ const rise=smooth(local/.45)
+ const top=i===0?462:i===1?462+108*rise:570
+ const shade=c.createLinearGradient(0,top,0,1080)
+ shade.addColorStop(0,'rgba(4,21,36,0)');shade.addColorStop(1,'rgba(5,19,34,'+(.67+(outro ? .11*rise : 0))+')')
+ if(scenes[i-1]?.walk)c.globalAlpha=rise
+ if(s.walk)c.globalAlpha*=smooth((end+.23-t)/.88)
  c.fillStyle=shade;c.fillRect(0,460,1920,620)
  c.globalAlpha=fade
  c.shadowColor='#09152877';c.shadowBlur=12;c.shadowOffsetY=3
@@ -68,23 +73,52 @@ export function soundtrack(){
  let aac={codec:'aac',numberOfChannels:2,sampleRate:48000}
  const mux=new Muxer({target:new ArrayBufferTarget(),audio:aac,fastStart:'in-memory'})
  feed(mux);mux.finalize()
- return {url:URL.createObjectURL(new Blob([mux.target.buffer],{type:'audio/mp4'})),feed,aac}
+ return {url:URL.createObjectURL(new Blob([mux.target.buffer],{type:'audio/mp4'})),feed,aac,count:chunks.length}
+}
+// Keep encoded samples out of the JS heap. MP4 writes the index back to
+// the start at finalization. A block can therefore receive several writes.
+function movieFile(){
+ const chunkSize=1024*1024,parts=[]
+ const target=new StreamTarget({chunked:true,chunkSize,onData(data,position){
+  const i=Math.floor(position/chunkSize),offset=position%chunkSize
+  const prev=parts[i]||new Blob()
+  const gap=offset>prev.size?new Uint8Array(offset-prev.size):new Uint8Array()
+  parts[i]=new Blob([prev.slice(0,offset),gap,data,prev.slice(offset+data.length)])
+ }})
+ return {target,finish:()=>new Blob(parts,{type:'video/mp4'})}
+}
+const encoders=new Map()
+export function encoderFor(width){
+ if(!encoders.has(width))encoders.set(width,probe(width))
+ return encoders.get(width)
+}
+async function probe(width){
+ if(!window.VideoEncoder?.isConfigSupported||!window.VideoFrame)return null
+ const level=width===1920?'28':'1f'
+ for(const profile of ['6400','4d40','42e0']){
+  const cfg={codec:'avc1.'+profile+level,width,height:width*9/16,framerate:30,
+   bitrate:width===1920?14500000:4700000,latencyMode:'realtime',avc:{format:'avc'}}
+  try{if((await VideoEncoder.isConfigSupported(cfg)).supported)return cfg}catch{}
+ }
+ return null
 }
 export async function produce(world,audio,{width=1920,music=true,titles=true,progress,signal}){
- if(!window.VideoEncoder)throw Error('此浏览器无法编码 MP4。请用最新版 Chrome 打开本地网页。')
  const height=width*9/16,fps=30,frames=duration*fps
- const cfg={codec:'avc1.640028',width,height,framerate:fps,bitrate:width===1920?14500000:7500000,latencyMode:'realtime',avc:{format:'avc'}}
- if(!(await VideoEncoder.isConfigSupported(cfg)).supported)throw Error('当前设备不支持此分辨率的 H.264 编码，请切换到 Chrome 或 720p。')
- const mux=new Muxer({target:new ArrayBufferTarget(),video:{codec:'avc',width,height,frameRate:fps},audio:music?audio.aac:undefined,fastStart:'in-memory'})
+ const cfg=await encoderFor(width)
+ if(!cfg)throw Error('当前设备不支持所选清晰度的 H.264 编码。')
+ const file=movieFile()
+ const mux=new Muxer({target:file.target,video:{codec:'avc',width,height,frameRate:fps},audio:music?audio.aac:undefined,
+  fastStart:{expectedVideoChunks:frames,expectedAudioChunks:music?audio.count:0}})
  if(music)audio.feed(mux)
- let failed
- const enc=new VideoEncoder({output:(chunk,meta)=>mux.addVideoChunk(chunk,meta),error:e=>failed=e})
- enc.configure(cfg)
- world.size(width,height)
+ let failed,encoded=0
+ const enc=new VideoEncoder({output:(chunk,meta)=>{
+  try{mux.addVideoChunk(chunk,meta);encoded++}catch(e){failed=e}
+ },error:e=>failed=e})
  const c=canvas(width,height),prev=canvas(width,height),src=world.renderer.domElement
  let prevTime=-1
-
  try{
+  enc.configure(cfg)
+  world.size(width,height)
   for(let n=0;n<frames;n++){
    if(signal.aborted)throw new DOMException('取消生成','AbortError')
    if(failed)throw failed
@@ -98,7 +132,7 @@ export async function produce(world,audio,{width=1920,music=true,titles=true,pro
    }
    world.render(t,poseAt(t));c.drawImage(src,0,0)
    if(cut&&t-cut<blend){
-    c.globalAlpha=1-smooth((t-cut)/blend);c.drawImage(prev.canvas,0,0);c.globalAlpha=1
+    c.globalAlpha=1-smooth((t-cut+1/fps)/blend);c.drawImage(prev.canvas,0,0);c.globalAlpha=1
    }
    if(titles)captions(c,t)
    else if(t>=finale+.45){
@@ -109,14 +143,19 @@ export async function produce(world,audio,{width=1920,music=true,titles=true,pro
    }
    let timestamp=Math.round(n*1e6/fps)
    const frame=new VideoFrame(c.canvas,{timestamp,duration:Math.round((n+1)*1e6/fps)-timestamp})
-   enc.encode(frame,{keyFrame:n%60===0});frame.close()
+   try{enc.encode(frame,{keyFrame:n%60===0})}finally{frame.close()}
    if(n%6===0||enc.encodeQueueSize>7){
-    progress((n+1)/frames)
+    progress((n+1)/(frames+1))
     do{await new Promise(res=>setTimeout(res,0))}while(enc.encodeQueueSize>7&&!failed&&!signal.aborted)
    }
   }
   await enc.flush();if(failed)throw failed
+  if(signal.aborted)throw new DOMException('取消生成','AbortError')
+  if(encoded!==frames)throw Error('设备未能编码全部画面，请降低分辨率或下载成片。')
   mux.finalize();progress(1)
-  return new Blob([mux.target.buffer],{type:'video/mp4'})
- }finally{if(enc.state!=='closed')enc.close()}
+  return file.finish()
+ }finally{
+  if(enc.state!=='closed')enc.close()
+  c.canvas.width=prev.canvas.width=1
+ }
 }

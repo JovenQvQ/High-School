@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d4e9ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23173849'/%3E%3Cpath d='M5 13Q14 12 20 19Q26 12 35 13L32 25Q25 24 20 29Q15 24 8 25Z' fill='%23fff'/%3E%3C/svg%3E">
 <title>濂溪区第一中学 · 学府校区 | 3D 校园漫游</title>
 <style>
 @font-face{font-family:LXBrush;src:url(data:font/woff2;base64,TITLEFONT) format('woff2');font-display:swap}
@@ -26,7 +27,7 @@ STYLES
   <button class="glass" id="directory" title="浏览全部地点" aria-label="地点目录"><span data-icon="directory"></span><b>地点目录</b></button>
   <button class="round glass" title="校园资料与使用说明" aria-label="校园资料与使用说明" id="info" data-icon="info"></button>
   <button class="round glass" title="关闭配乐" aria-label="关闭配乐" id="sound" data-icon="music"></button>
-  <button class="solid" id="export"><span data-icon="export"></span><b>导出视频</b></button>
+  <button class="solid" id="export" aria-label="导出视频"><span data-icon="export"></span><b>导出<span>视频</span></b></button>
  </nav>
 </header>
 <main id="intro">
@@ -38,7 +39,7 @@ STYLES
 </main>
 <div id="markers" aria-label="地图地标"></div>
 <aside aria-label="视角控制">
- <button id="north" title="恢复当前机位" aria-label="恢复当前机位" class="glass"><span>N</span><svg viewBox="0 0 26 32"><path fill="#cf5441" d="M13 1 20 17 13 14 6 17Z"/><path fill="#28495c" d="M13 31 20 17 13 14 6 17Z"/></svg></button>
+ <button id="north" title="恢复当前机位" aria-label="恢复当前机位" class="glass"><span id="needle"><span>N</span><svg viewBox="0 0 26 32"><path fill="#cf5441" d="M13 1 20 17 13 14 6 17Z"/><path fill="#28495c" d="M13 31 20 17 13 14 6 17Z"/></svg></button>
  <div class="tools glass">
   <button id="zoomIn" title="放大" aria-label="放大" data-icon="plus"></button>
   <button id="zoomOut" title="缩小" aria-label="缩小" data-icon="minus"></button>
@@ -79,7 +80,7 @@ STYLES
  <hr>
  <p>学校始建于 1961 年，前身为九江市第四中学。2013 年 9 月，三校合并，迁入南山公园片区。校训为“责立自我，任当天下”。</p>
  <h3>怎么漫游</h3>
- <p>点「学生视角」连续播放四段步行镜头。步行中可拖动转头，点指南针看向前方。点地标或下方缩略图切换地点。「地点目录」可以直达十七站。选择初中部或高中部，再点楼名，便可单独看一栋楼。拖动环视，滚轮或双指缩放。点指南针恢复机位。空格播放或暂停，左右方向键切换地点。</p>
+ <p>点「学生视角」连续播放四段步行镜头。步行中可拖动转头，点指南针看向前方。点地标或下方缩略图切换地点。「地点目录」可以直达十七站。在弘毅广场可点「近看雕像」。选择初中部或高中部，再点楼名，便可单独看一栋楼。拖动环视，滚轮或双指缩放。点指南针恢复机位。空格播放或暂停，左右方向键切换地点。</p>
  <details><summary>建模说明与资料来源</summary>
   <p>本作以学府校区为原型，参考校方供稿照片、新闻和公开地图搭建。楼高、局部布局、雕像、植被、远山及人物经艺术化处理，未做实地测绘。食堂名“三味堂”依校友回忆标注，乒乓球台分布为示意，公寓分配未逐栋确认。步行镜头在校门、广场、连廊、楼间庭院取景，部分路段通过剪辑衔接。本片为个人创作，非官方宣传片。</p>
   <div id="refs">
@@ -125,11 +126,17 @@ STYLES
   </div>
   <label class="setting"><input id="captions" type="checkbox" checked>片名与漫游字幕</label>
   <label class="setting"><input id="score" type="checkbox" checked>原创配乐与环境声</label>
-  <button id="render" class="solid wide">生成 MP4</button>
+  <button id="render" class="solid wide" disabled>生成 MP4</button>
  </div>
  <div id="working" hidden><progress max="1" value="0"></progress><p id="status" role="status"></p><button class="wide subtle" id="stop">取消生成</button></div>
- <div id="done" hidden><p id="stats"></p><a id="save" class="solid wide">保存到本地</a><button id="again" class="wide subtle">重新生成</button></div>
+ <div id="done" hidden><p id="stats"></p><a id="save" class="solid wide">保存到本地</a><button id="share" class="wide subtle" hidden>分享视频</button><button id="again" class="wide subtle">重新生成</button></div>
  <p id="warning" role="alert"></p>
+ <div id="premade">
+  <p id="compat" hidden>此浏览器无法在本机生成 MP4，可以直接下载成片。</p>
+  <span>下载成片 · 含字幕和配乐</span>
+  <a href="https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-720p.mp4" target="_blank" rel="noopener">720p</a>
+  <a href="https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-1080p.mp4" target="_blank" rel="noopener">1080p</a>
+ </div>
 </dialog>
 <div id="boot"><span>濂溪区第一中学</span><p>正在加载学府校区…</p></div>
 <script id="track" type="text/plain">MUSICAAC</script>

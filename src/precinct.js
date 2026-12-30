@@ -3,10 +3,10 @@ import {canvas,map,pi,tau,rng,geo} from './kit.js'
 
 // All grass, asphalt and road markings share one surface. No road can compete
 // with the depth of the track, and intersections do not consist of stacked quads.
-export function sitePlan(k){
- const {slab}=k, c=canvas(4096,3072),random=rng(174)
+export function sitePlan(k,resolution){
+ const {slab}=k, c=canvas(resolution,resolution*.75),random=rng(174)
  const x0=-192,z0=-128
- c.scale(4,4);c.translate(-x0,-z0)
+ c.scale(resolution/1024,resolution/1024);c.translate(-x0,-z0)
  function line(points,w,col){
   c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.beginPath()
   for(const p of points)c.lineTo(...p)
