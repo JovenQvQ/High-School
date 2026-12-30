@@ -45,10 +45,16 @@ async function run(){
   await hit('#directory');await hit('#list button:has-text("弘毅广场")')
   assert.equal(await title(),'弘毅广场')
   await shot('square')
-  assert(await p.isVisible('#buildings button'))
-  await hit('#buildings button');await shot('stone')
-  assert.equal(await p.getAttribute('#buildings button','aria-pressed'),'true')
-  await hit('#buildings button')
+  assert(await p.isVisible('#buildings button:first-child'))
+  await hit('#buildings button:first-child');await shot('stone')
+  assert.equal(await p.getAttribute('#buildings button:first-child','aria-pressed'),'true')
+  await hit('#buildings button:first-child')
+  for(const [name,file] of [['弘毅石','boulder'],['升旗台','stage'],['池边校训','pond']]){
+   const button='#buildings button:has-text("'+name+'")'
+   await hit(button);await shot(file)
+   assert.equal(await p.getAttribute(button,'aria-pressed'),'true')
+   await hit(button)
+  }
   const distance=async()=>{const [x,y,z,X,Y,Z]=await pose();return Math.hypot(x-X,y-Y,z-Z)}
   const d=await distance()
   await hit('#zoomIn');await p.waitForTimeout(150);assert(await distance()<d)
@@ -134,8 +140,14 @@ async function run(){
   await p.goto(deepLink.href,{timeout:60000})
   await p.waitForFunction(()=>window.ready,null,{timeout:35000})
   assert.equal(await title(),'弘毅广场')
-  assert.equal(await p.getAttribute('#buildings button','aria-pressed'),'true')
+  assert.equal(await p.getAttribute('#buildings button:first-child','aria-pressed'),'true')
   await shot('plaza')
+  deepLink.hash='stone';await p.goto(deepLink.href)
+  await p.waitForSelector('#buildings button:nth-child(2)[aria-pressed=true]')
+  await shot('inscription')
+  deepLink.hash='pond';await p.goto(deepLink.href)
+  await p.waitForSelector('#buildings button:nth-child(4)[aria-pressed=true]')
+  await shot('motto')
   assert.deepEqual(errors,[])
   console.log(profile,'PASS')
  }finally{await b.close()}

@@ -245,3 +245,13 @@ aside{display:flex;right:18px;top:77px}.tools{display:flex}.tools button{height:
 }
 #boot #premade{margin:0 16px;justify-content:center}
 #boot p{max-width:min(92vw,540px);text-align:center}
+@media(max-width:720px) and (orientation:portrait){
+ .pond aside{display:flex;align-items:center;top:67%;right:var(--pad)}
+ .pond .tools{display:flex}
+ .pond .tools button+button:before{display:none}
+ .pond #north{width:38px;height:38px}
+}
+@media(max-width:359px){
+ #buildings{gap:4px}
+ #buildings button{padding:7px 9px}
+}

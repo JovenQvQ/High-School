@@ -51,7 +51,7 @@ async function boot(){
   document.querySelector('.help span').innerHTML=svg(touch||innerWidth<720?'touch':'mouse')
   const ratio=Math.min(devicePixelRatio,1.75,Math.sqrt((touch?1350000:3500000)/(innerWidth*innerHeight)))
   w.size(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio))
-  if(scenes[current]?.monument&&selectedDetail>=0)pose[6]=monumentView()[6]
+  if(scenes[current]?.monument&&selectedDetail>=0)pose[6]=monumentView(selectedDetail)[6]
   dirty=true
  }
  w.size(432,238)
@@ -80,8 +80,18 @@ async function boot(){
   }
   $('list').append(g)
  }
- function monumentView(){
+ const plazaDetails=[['近看雕像','plaza'],['弘毅石','stone'],['升旗台','flag'],['池边校训','pond']]
+ function fitPond(view){
+  // Keep both ends of the curved inscription wall inside the frame.
+  const lens=360/Math.PI*Math.atan(10.1/((view[2]-184.35)*w.camera.aspect))
+  view[6]=clamp(lens,view[6],125)
+  return view
+ }
+ function monumentView(index){
   const lens=clamp(43+18*(1.32-w.camera.aspect),innerHeight<530?51:43,58)
+  if(index===3)return fitPond([164.92,4.52,198.5,165,1.53,182,40])
+  if(index===1)return [165.78,1.94,121.45,165,1.63,112.3,clamp(34+32*(1.35-w.camera.aspect),34,78)]
+  if(index===2)return [151.62,3.65,110.76,165,1.86,103,clamp(43+31*(1.35-w.camera.aspect),43,84)]
   return [162.9,3.58,171.18,165,3.52,160,lens]
  }
  function focusDetail(index){
@@ -90,7 +100,7 @@ async function boot(){
   dissolve()
   if(scenes[current].monument){
    document.body.classList.add('sculpture')
-   pose=monumentView()
+   pose=monumentView(index)
   }else{
    const d=scenes[current].dept,[X,,Z]=schoolFront(d,index),sg=d?-1:1
    const offset=index===0?6:index===1?1:-5
@@ -132,7 +142,7 @@ async function boot(){
    $('story').textContent=s.caption
    $('photoProof').hidden=s.name!=='学生公寓'
    $('note').hidden=!s.note;$('note').textContent=s.note||''
-   const details=s.monument?[['近看雕像']]:schoolNames[s.dept]||[]
+   const details=s.monument?plazaDetails:schoolNames[s.dept]||[]
    $('buildings').hidden=!details.length
    $('buildings').replaceChildren()
    details.forEach(([name],j)=>{
@@ -153,6 +163,7 @@ async function boot(){
  function adapted(p){
   const ar=w.camera.aspect
   let a=p.slice()
+  if(scenes[current].monument&&sec<29.6)return fitPond(a)
   if(ar<1.32){
    a[6]=Math.min(87,2*Math.atan(Math.tan(p[6]*Math.PI/360)*Math.min(2.65,1.32/ar))*180/Math.PI)
    if(current===0||sec>=outro){a[0]=lerp(165,a[0],Math.min(1,ar/1.1));a[4]-=(1.32-ar)*13}
@@ -169,6 +180,7 @@ async function boot(){
    const tilt=clamp(Math.atan2(Y-y,Math.hypot(X-x,Z-z))+elevation,-1.12,1.18)
    pose=[x,y,z,x+12*Math.sin(yaw),y+12*Math.tan(tilt),z-12*Math.cos(yaw),clamp(f*zoom,30,96)]
   }else if(!custom)pose=adapted(poseAt(sec))
+  document.body.classList.toggle('pond',!!scenes[current].monument&&(selectedDetail===3||selectedDetail<0&&sec<29.6))
   w.render(sec,pose);showPins()
   const angle=Math.atan2(pose[0]-pose[3],pose[2]-pose[5])*180/Math.PI
   $('needle').style.rotate=angle+'deg';dirty=false
@@ -253,9 +265,10 @@ async function boot(){
   const [x,y,z,X,Y,Z,f]=pose,dist=Math.hypot(x-X,y-Y,z-Z)
   const yaw=Math.atan2(x-X,z-Z)-dx*.005
   const pitch=clamp(Math.asin((y-Y)/dist)+dy*.004,-.1,1.415)
-  const radius=clamp(dist*scale,scenes[current].monument?4:10,560)
+  const minRadius=scenes[current].monument?(selectedDetail===2?7:selectedDetail===3?5:4):10
+  const radius=clamp(dist*scale,minRadius,560)
   const px=X+Math.sin(yaw)*Math.cos(pitch)*radius,pz=Z+Math.cos(yaw)*Math.cos(pitch)*radius
-  let py=Math.max(2.6,Y+Math.sin(pitch)*radius)
+  let py=Math.max(scenes[current].monument?1.25:2.6,Y+Math.sin(pitch)*radius)
   const inWing=(px>31&&px<122||px>208&&px<293)&&pz>78&&pz<192
   const inMain=px>94&&px<237&&pz>20&&pz<62
   const inDorm=px>304&&px<464&&pz>11&&pz<66
@@ -380,7 +393,14 @@ async function boot(){
   }finally{exporting=false;resize();draw()}
  }
  draw()
- if(location.hash==='#plaza'){jump(scenes.findIndex(s=>s.monument));focusDetail(0);draw()}
+ function openPlaza(){
+  if(exporting)return
+  const which=plazaDetails.findIndex(([,hash])=>location.hash==='#'+hash)
+  if(which<0)return
+  jump(scenes.findIndex(s=>s.monument));focusDetail(which);draw()
+ }
+ openPlaza()
+ window.addEventListener('hashchange',openPlaza)
  requestAnimationFrame(tick)
  $('boot').style.opacity=0;$('boot').style.pointerEvents='none';setTimeout(()=>$('boot').hidden=true,480)
  window.ready=true

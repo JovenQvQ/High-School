@@ -25,9 +25,11 @@
 | 01:25–01:46 | 篮球场、乒乓球场、足球场 | 篮下运球、球台特写和中圈练习 |
 | 01:46–02:00 | 集体跑操与尾声 | 两队同学跑过直道，镜头在夕阳中升起 |
 
-[![弘毅广场的白石雕像、花坛与旗杆](docs/plaza.jpg)](https://jovenqvq.github.io/High-School/#plaza)
+[![从池边的校训到雕像、弘毅石和升旗台](docs/plaza.jpg)](https://jovenqvq.github.io/High-School/#plaza)
 
-点「弘毅广场」下的「近看雕像」，拖动画面可以观察衣褶、书卷与手势。再次点击或点指南针回到广场全景。
+从校门朝弘毅楼走，先看见池畔的「责立自我　任当天下」，接着是花坛中的白色石像，再往前是刻着「弘毅」的景石和升旗台。进入「弘毅广场」，可以点选以下四个位置，拖动画面环视。再点一次或点指南针回到广场全景。
+
+[池边校训](https://jovenqvq.github.io/High-School/#pond)　·　[近看雕像](https://jovenqvq.github.io/High-School/#plaza)　·　[弘毅石](https://jovenqvq.github.io/High-School/#stone)　·　[升旗台](https://jovenqvq.github.io/High-School/#flag)
 
 用空格播放或暂停，用左右方向键换站。点「地点目录」或缩略图直达场景。进入初中部或高中部后，点楼名近看门牌。点标题下的文字可读地点介绍。
 
@@ -66,7 +68,7 @@ npm run render
 ```
 
 - `src/tour.js` 定义机位、文案、步行节奏与时间线。`src/app.js` 处理交互，`src/film.js` 负责字幕与视频封装。
-- `src/monument.js` 构建弘毅广场的石雕、基座和花坛边缘。
+- `src/pond.js`、`src/monument.js` 和 `src/flagcourt.js` 分别构建池塘与校训墙、白色雕像和花坛、弘毅石和升旗台。
 - `src/wings.js`、`src/ground.js`、`src/precinct.js` 分别处理教学楼与连廊、校园地面、道路和庭院。其他模型见 `src/`。
 - `assets/` 含原始配乐、环境声、混音、字体及第三方许可。配乐和环境声由 Sound 生成。更新混音时先执行 `npm run mix`，该步骤需要 FFmpeg，可通过 `FFMPEG` 指定路径。已有的 AAC 可直接打包。
 - `scripts/check.cjs` 检查交互、步行和跑道，截图与导出的影片保存在 `output/`。`scripts/devices.cjs` 使用桌面及触屏配置测试本地网页或线上地址。详见[复核记录](docs/verification.md)。

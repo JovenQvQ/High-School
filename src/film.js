@@ -15,6 +15,7 @@ export function captions(c,t){
  const local=t-start
  // Leave the approach to the doorway unobstructed for the last few steps.
  if(s.walk)end=Math.min(end,start+4.9)
+ if(s.monument)end=Math.min(end,start+5.15)
  let fade=smooth(local/.65)*smooth((end-t)/.59)
  c.save()
  c.scale(c.canvas.width/1920,c.canvas.height/1080)
@@ -24,8 +25,8 @@ export function captions(c,t){
  const top=i===0?462:i===1?462+108*rise:570
  const shade=c.createLinearGradient(0,top,0,1080)
  shade.addColorStop(0,'rgba(4,21,36,0)');shade.addColorStop(1,'rgba(5,19,34,'+(.67+(outro ? .11*rise : 0))+')')
- if(scenes[i-1]?.walk)c.globalAlpha=rise
- if(s.walk)c.globalAlpha*=smooth((end+.23-t)/.88)
+ if(scenes[i-1]?.walk||scenes[i-1]?.monument)c.globalAlpha=rise
+ if(s.walk||s.monument)c.globalAlpha*=smooth((end+.23-t)/.88)
  c.fillStyle=shade;c.fillRect(0,460,1920,620)
  c.globalAlpha=fade
  c.shadowColor='#09152877';c.shadowBlur=12;c.shadowOffsetY=3

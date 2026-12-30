@@ -44,12 +44,12 @@ async function main(){
   const shot=async name=>{await p.waitForTimeout(580);await p.screenshot({path:out+'/'+name+'.jpg',quality:90})}
   const time=()=>p.innerText('#now'), title=()=>p.innerText('#title')
   await p.click('#markers button:has-text("弘毅楼")')
-  assert.equal(await time(),'00:32');assert.equal(await title(),'弘毅楼')
+  assert.equal(await time(),'00:34');assert.equal(await title(),'弘毅楼')
   await p.click('#prev');assert.equal(await title(),'弘毅广场')
   await p.click('#next');assert.equal(await title(),'弘毅楼')
   await p.click('#play')
   await p.waitForTimeout(1300)
-  assert.equal(await time(),'00:33')
+  assert.equal(await time(),'00:36')
   console.log('音频',await p.evaluate(()=>[window.testAudio?.currentTime,window.testAudio?.readyState,window.testAudio?.duration,window.testAudio?.error?.message]))
   await p.click('#sound');await p.click('#sound')
   await p.mouse.move(500,400);await p.mouse.down();await p.mouse.move(567,455,{steps:8});await p.mouse.up()
@@ -154,7 +154,7 @@ async function main(){
  }
  if(action==='preview'){
   await p.setViewportSize({width:1440,height:810});await p.waitForTimeout(90)
-  const times=JSON.parse(process.argv[3]||'[0,8,15,23,29,34,40,49,57,64,69,75,82,86,90,93,96,99,104,107,110,116]')
+  const times=JSON.parse(process.argv[3]||'[0,8,15,23,28,31,34,36,41,49,57,64,69,75,82,86,90,93,96,99,104,107,110,116]')
   for(const t of times){
    const jpg=await p.evaluate(t=>{window.show(...(typeof t=='number'?[t]:t));return document.querySelector('canvas').toDataURL('image/jpeg',.93).split(',')[1]},t)
    fs.writeFileSync(out+'/s'+(typeof t==='number'?t:t[0])+'.jpg',Buffer.from(jpg,'base64'))

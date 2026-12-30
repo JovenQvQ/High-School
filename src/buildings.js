@@ -204,6 +204,23 @@ export function architecture(k){
    box(x+side*18.25,23,59.8,1.21,24,.92,ivory)
    box(x+side*19.35,7.1,60.45,4.6,13.4,4.7,ivory)
    box(x+side*19.35,7.1,62.84,3.81,12,.18,russet)
+   // Recessed stone reliefs and the grey, tiered planters at the portico.
+   const px=x+side*19.35
+   box(px,7.15,62.99,2.35,9.86,.108,0xffecc9)
+   box(px,7.15,63.065,2.02,9.46,.058,0xba9f7e)
+   for(let i=0;i<15;i++){
+    const u=px+.39*Math.sin(.85*i)
+    box(u,3.11+i*.56,63.12,.065,.692,.074,0xe1ca9f,0,undefined,false,0,-.54*Math.cos(.85*i))
+    orb(u+side*(i%2?.26:-.26),3.13+i*.56,63.138,.33,.089,.061,0xd0b58b,0,0,side*(i%2?.56:-.52))
+   }
+   for(let j=0;j<2;j++){
+    const x1=px+side*j*1.57,z1=64.18+j*2.86,h=1.65-j*.48
+    box(x1,h/2,z1,5.9,h,3.21,0x646568)
+    box(x1,h+.048,z1,6.04,.146,3.34,0xdcd7c7)
+    for(let b=0;b<4;b++)box(x1,.295+b*.218,z1+1.616,5.89,.047,.04,0x797a7d)
+    cyl(x1,h+.72,z1,.103,1.47,0x614535)
+    for(let n=0;n<5;n++)orb(x1+Math.sin(n*4.4)*.37,h+.47+n*.268,z1+Math.sin(n*.61)*.24,.86-n*.108,.283,.78-n*.09,n%2?0x3d6b3a:0x285233)
+   }
    box(x+side*19.35,13.71,60.57,5.8,.74,6.3,cream)
    box(x+side*19.35,14.14,60.6,6.25,.28,6.54,ivory)
   }
@@ -214,7 +231,7 @@ export function architecture(k){
   for(let i=-9;i<=9;i++)box(x+i*1.8,5,59.7,.1,7.45,.12,0x8796a0)
   box(x,5.65,59.83,34,.13,.22,0x8296a0)
   for(let s of [-1,1])for(let j=0;j<2;j++){
-   let u=x+s*(8.3+j*4.22)
+   let u=x+s*(7.26+j*3.38)
    cyl(u,5.5,61.37,.88,8.44,0xfff2cc)
    for(let y of [1.43,8.93])cyl(u,y,61.37,1.11,.42,ivory)
   }
@@ -223,7 +240,7 @@ export function architecture(k){
   box(x,12.35,61.34,35.07,.41,5.76,ivory)
   sign("弘毅楼",x,11.02,63.58,7.81,2.31,'#ffebc8',true)
   sign("HONG YI LOU",x,9.98,63.62,6.6,.44,'#ffebcc')
-  for(let i=0;i<8;i++)box(x,.265+i*.153,63.1-i*.35,37-i*.1,.23,11.3-i*.69,stone)
+  for(let i=0;i<8;i++)box(x,.265+i*.153,63.1-i*.35,36.8-i*.1,.23,11.3-i*.69,0xaaa7a0)
  }
  main()
  schoolWings(k,roof,bays)

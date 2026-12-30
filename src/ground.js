@@ -1,3 +1,5 @@
+import {addPond} from './pond.js'
+import {flagCourt} from './flagcourt.js'
 import {addMonument} from './monument.js'
 import {landscape,sitePlan} from './precinct.js'
 import {courts} from './courts.js'
@@ -105,13 +107,17 @@ export function grounds(k,resolution){
    for(let j=0;j<7;j++)bush(X+.71*Math.cos(j*.9),Z+.71*Math.sin(j*.9),.42,.61,.41,0x70903a)
    cyl(X,3.22,Z,.095,5.93,0xf2e7d4);cyl(X,1.03,Z,.2,.91,0xd4c6a9)
    for(let h of [1.49,5.29,5.41,5.75,6.02])cyl(X,h,Z,.15,.081,0x9e835d)
-   orb(X,6.4,Z,.235,.6,.235,0xffe499)
+   orb(X,6.4,Z,.211,.495,.211,0xffedbf)
+   cyl(X,6.94,Z,.037,.152,0x88734c)
+   cyl(X,1.275,Z,.22,.094,0x98825f)
+   box(X,.92,Z,.486,.618,.486,0xada394)
    for(let j=0;j<4;j++){
     const a=pi/2*j,dx=Math.sin(a),dz=Math.cos(a)
     const rod=(p,y,depth,thick,tilt)=>box(X+dx*p,y,Z+dz*p,.084,thick,depth,0x9c845d,a,base,true,tilt)
     rod(.305,5.42,.65,.093,-.12);rod(.73,5.61,.47,.1,-.86)
     cyl(X+.865*dx,5.84,Z+.865*dz,.136,.145,0x88734c)
-    orb(X+.885*dx,6.13,Z+.885*dz,.186,.44,.184,0xffe8a1,a,-.21)
+    orb(X+.885*dx,6.13,Z+.885*dz,.174,.405,.174,0xffe8b1,a,-.21)
+    orb(X+.971*dx,6.561,Z+.971*dz,.036,.08,.036,0x786b59,a,-.21)
    }
   }
   for(let j=0;j<18;j++)tree(165+s*(55+r()*69),222+6*r(),6+r()*7.5)
@@ -150,6 +156,7 @@ export function grounds(k,resolution){
  }
  const X=165,Z=160
  addMonument(k,X,Z)
+ const pond=addPond(k,X,182)
  const bloom=rng(853)
  for(let i=0;i<1340;i++){
   let a=r()*tau,R=5.83+r()*2.83
@@ -163,8 +170,8 @@ export function grounds(k,resolution){
    put(flowers,col,bx+Math.sin(t)*.106,y+.028+bloom()*.069,bz+Math.cos(t)*.106,size,size*.87,size,t)
   }
  }
- for(let j=0;j<3;j++)box(X,.29+j*.19,103,6-.54*j,.21,4.6-j*.5,0xc7c0b5)
- cyl(X,10.42,103,.11,20,0xcbc8bb);orb(X,20.5,103,.156,.156,.156,0xf7c349)
+ flagCourt(k,X,103)
+ cyl(X,10.42,103,.11,20,0xcbc8bb);orb(X,20.5,103,.178,.178,.178,0xcacbc6)
  const f=canvas(600,400);f.fillStyle='#ee1712';f.fillRect(0,0,600,400);f.fillStyle='#ffdf00'
  for(let [x,y,R,A] of [[100,100,60,0],[200,40,20,0],[240,80,20,0],[240,140,20,0],[200,180,20,0]]){
   if(R===20)A=Math.atan2(100-y,100-x)+pi/2
@@ -175,6 +182,7 @@ export function grounds(k,resolution){
  const flag=new T.Mesh(cloth,new T.MeshLambertMaterial({map:map(f),side:T.DoubleSide}))
  flag.position.set(165,18.35,103);scene.add(flag)
  return (t)=>{
+  pond(t)
   let p=cloth.attributes.position,uv=cloth.attributes.uv
   for(let i=0;i<p.count;i++){
    let u=uv.getX(i),v=uv.getY(i),a=8*u-4.1*t+v*.9
