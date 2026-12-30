@@ -37,7 +37,7 @@ async function run(){
   assert.match(await p.innerText('#copyright'),/© 2026 JovenQvQ/)
   await shot('copyright')
   await hit('#copyright .close');await hit('#about .close')
-  assert.equal(await p.locator('#stops button').count(),19)
+  assert.equal(await p.locator('#stops button').count(),25)
   assert((await p.locator('#stops button').first().boundingBox()).height>=44,'thumbnail touch target')
   const inView=async s=>{
    const rect=await p.locator(s).boundingBox()
@@ -92,6 +92,11 @@ async function run(){
    assert(Math.abs(await yaw()-angle)>.2,'turn while walking')
    assert.equal(await p.getAttribute('#play','aria-pressed'),'true')
   }
+  await hit('#walkPrev')
+  assert.equal(await title(),'跑道内侧')
+  assert.match(await p.innerText('#walkCount'),/10 \/ 10/)
+  await hit('#walkNext')
+  assert.equal(await title(),'走进校门')
   await hit('#walk');assert.equal(await title(),'弘毅广场')
   assert.equal(await p.innerText('#now'),'00:27')
   await hit('#directory');await hit('#list button:has-text("教学连廊")')
@@ -109,7 +114,7 @@ async function run(){
   await hit('#export');await shot('options')
   console.log('Navigation OK. Default size',await p.inputValue('[name=size]:checked'))
   if(mode==='fallback'){
-   assert.equal(await p.locator('#premade a').count(),2)
+   assert.equal(await p.locator('#premade a').count(),3)
    assert(await p.isHidden('#render'))
   }else{
    assert.equal(await p.inputValue('[name=size]:checked'),mobile?'1280':'1920')
@@ -118,7 +123,8 @@ async function run(){
    assert.equal(await p.innerText('#warning'),'')
    await hit('#stop');await p.waitForSelector('#options:visible')
    console.log('Cancellation OK')
-   if(mode==='1080'||mode==='720'){
+   if(mode==='1080'||mode==='720'||mode==='student'){
+    if(mode==='student'){await hit('#shortFilm');assert.equal(await p.textContent('#cutTime'),'01:17')}
     if(mode==='1080')await hit('label:has([value="1920"])')
     const start=Date.now()
     await hit('#render')
@@ -127,19 +133,28 @@ async function run(){
     console.log(await p.innerText('#stats'),(Date.now()-start)/1000,'s')
     await shot('done')
     const downloaded=p.waitForEvent('download',{timeout:30000})
-    await hit('#save');await (await downloaded).saveAs(path.join(dir,mode+'p.mp4'))
+    await hit('#save');await (await downloaded).saveAs(path.join(dir,mode==='student'?'student.mp4':mode+'p.mp4'))
    }
   }
   await hit('#make .close');await hit(mobile?'#stops button:nth-child(9)':'#next');assert.equal(await title(),'楼间庭院')
   if(mode==='walk'){
    await hit('#walk')
-   for(const label of ['走进校门','树荫小径','教学连廊','楼间庭院']){
+   for(const label of ['走进校门','树荫小径','教学连廊','楼间庭院','睿智楼窗边','公寓拱廊','草坪边上','竹林小路','球台之间','跑道内侧']){
     await p.waitForFunction(s=>document.getElementById('title').textContent===s,label)
     await shot('walk-'+label)
    }
    await p.waitForSelector('#walk[aria-pressed=false]')
-   assert.equal(await p.innerText('#now'),'00:59')
-   console.log('All four walking shots OK')
+   assert.equal(await p.innerText('#now'),'02:30')
+   console.log('All ten first-person shots OK')
+  }
+  await hit('#directory');await hit('#list button:has-text("学生公寓")')
+  await shot('dorm')
+  for(const [i,name] of ['志洁楼','行芳楼','宁静楼','致远楼'].entries()){
+   const button='#buildings button:nth-child('+(i+1)+')'
+   await inView(button);await hit(button)
+   assert.equal(await title(),name)
+   await shot('hall-'+i)
+   await hit(button);assert.equal(await title(),'学生公寓')
   }
   const detail='#buildings button:first-child'
   await hit('#directory');await hit('#list button:has-text("文化广场")')
@@ -193,6 +208,15 @@ async function run(){
    await p.waitForFunction(s=>document.getElementById('title').textContent===s,name)
    if(place==='garden')await p.waitForSelector('#buildings button[aria-pressed=true]')
   }
+  for(const [place,name] of [['dorm','学生公寓'],['ningjing','宁静楼'],['zhiyuan','致远楼'],['zhijie','志洁楼'],['xingfang','行芳楼'],['window','睿智楼窗边'],['arcade','公寓拱廊'],['walk','走进校门']]){
+   deepLink.hash=place;await p.goto(deepLink.href)
+   await p.waitForFunction(s=>document.getElementById('title').textContent===s,name)
+  }
+  await hit('#play')
+  await hit('#walkPrev')
+  assert.equal(await title(),'跑道内侧')
+  await hit('#walk')
+  assert.equal(await title(),'公寓拱廊')
   assert.deepEqual(errors,[])
   console.log(profile,'PASS')
  }finally{await b.close()}

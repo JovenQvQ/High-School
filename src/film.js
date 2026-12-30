@@ -1,5 +1,6 @@
+import {pairs} from './residences.js'
 import {ArrayBufferTarget,StreamTarget,Muxer} from 'mp4-muxer'
-import {scenes,poseAt,indexAt,duration,endOf,cuts,blendAt,outro as finale} from './tour.js'
+import {scenes,poseAt,indexAt,walkStops,walkEdit,sourceTime,shortDuration,duration,endOf,cuts,inserts,blendAt,outro as finale} from './tour.js'
 import {canvas} from './kit.js'
 const clamp=t=>Math.min(1,Math.max(0,t))
 const smooth=x=>{let t=clamp(x);return t*t*(3-2*t)}
@@ -35,7 +36,7 @@ function authorMark(width){
 }
 // Credits are part of the closing shot even in an export without tour labels.
 // The encoder fades the entire picture to black at the end.
-function closingShot(c,local,titles){
+function closingShot(c,local,titles,short){
  c.save()
  c.scale(c.canvas.width/1920,c.canvas.height/1080)
  c.textAlign='center'
@@ -43,7 +44,8 @@ function closingShot(c,local,titles){
  shade.addColorStop(0,'rgba(6,22,38,0)')
  shade.addColorStop(.43,'rgba(6,22,38,.49)')
  shade.addColorStop(1,'rgba(3,16,31,.91)')
- c.globalAlpha=titles ? .73+.27*smooth(local/.55) : smooth(local/.55)
+ // The track shot in the short edit has already faded its caption shade.
+ c.globalAlpha=titles&&!short ? .73+.27*smooth(local/.55) : smooth(local/.55)
  c.fillStyle=shade
  c.fillRect(0,340,1920,740)
  c.shadowColor='#041628a0';c.shadowBlur=9;c.shadowOffsetY=3
@@ -67,8 +69,8 @@ function closingShot(c,local,titles){
  text(c,'个人纪念作品  ·  AI 辅助创作     /     '+mapCredit,960,1006,23,font,.6,'#e0ebef',400)
  c.restore()
 }
-export function captions(c,t,titles=true){
- if(t>=finale)return closingShot(c,t-finale,titles)
+export function captions(c,t,titles=true,short=false){
+ if(t>=finale)return closingShot(c,t-finale,titles,short)
  if(!titles)return
  const i=indexAt(t),s=scenes[i],start=s.start
  let end=scenes[i+1]?.start||finale
@@ -86,7 +88,7 @@ export function captions(c,t,titles=true){
  const top=i===0?462:i===1?462+108*rise:570
  const shade=c.createLinearGradient(0,top,0,1080)
  shade.addColorStop(0,'rgba(4,21,36,0)');shade.addColorStop(1,'rgba(5,19,34,.67)')
- if(scenes[i-1]?.walk||scenes[i-1]?.monument||scenes[i-1]?.memory)c.globalAlpha=rise
+ if(short||scenes[i-1]?.walk||scenes[i-1]?.monument||scenes[i-1]?.memory)c.globalAlpha=rise
  if(s.walk||s.monument||s.memory)c.globalAlpha*=smooth((end+.23-t)/.88)
  c.fillStyle=shade;c.fillRect(0,460,1920,620)
  c.globalAlpha=fade
@@ -97,32 +99,36 @@ export function captions(c,t,titles=true){
   text(c,'濂溪区第一中学',109,901,137,'LXBrush',4)
   text(c,'校史始于 1961 年     ·     2013 年迁入南山公园片区',122,988,32,font,3)
  }else{
-  let n=String(i+1).padStart(2,'0')
+  let n=String((short?walkStops.indexOf(s):i)+1).padStart(2,'0')
   c.fillStyle='#ffce84';c.fillRect(114,829,57,3)
   text(c,n,191,840,32,'Georgia',3,'#ffe1aa')
   if(s.walk)text(c,'学生视角',260,840,25,font,2,'#fff4da')
-  if(s.name==='学生公寓')text(c,'男生宿舍  ·  女生宿舍',260,840,25,font,2,'#fff4da')
+  if(s.dorm)text(c,'校友回忆  ·  方位示意',260,840,25,font,2,'#fff4da')
   if(s.name==='三味堂')text(c,'学生食堂  ·  校友记忆',260,840,25,font,2,'#fff4da')
   if(s.name==='乒乓球场')text(c,'看台背后  ·  数量示意',260,840,25,font,2,'#fff4da')
   text(c,s.name,111,929,86,'LXBrush',4)
-  text(c,s.caption,118,1000,35,font,2.5)
+  const shot=s.dorm&&inserts.find(v=>v.pair!==undefined&&t>=v.start&&t<v.end)
+  const pair=shot&&pairs[shot.pair]
+  const line=pair?pair.group+'　·　'+pair.halls.map(([name])=>name).join('、'):s.caption
+  text(c,line,118,1000,35,font,2.5)
  }
  c.restore()
 }
 // The local master is AAC-LC at 48 kHz. Rewrap its ADTS frames without re-encoding.
-export function soundtrack(){
- const bin=atob(document.querySelector('#track').textContent.trim()),data=Uint8Array.from(bin,s=>s.charCodeAt(0))
+export function soundtrack(short=false){
+ const length=short?shortDuration:duration
+ const bin=atob(document.querySelector(short?'#walkTrack':'#track').textContent.trim()),data=Uint8Array.from(bin,s=>s.charCodeAt(0))
  const chunks=[]
  for(let offset=0;offset<data.length;){
-  const length=((data[offset+3]&3)<<11)|(data[offset+4]<<3)|(data[offset+5]>>5)
-  if(length<=7||offset+length>data.length)throw Error('配乐文件不完整')
-  if(offset>0)chunks.push(data.subarray(offset+7,offset+length))
-  offset+=length
+  const frameBytes=((data[offset+3]&3)<<11)|(data[offset+4]<<3)|(data[offset+5]>>5)
+  if(frameBytes<=7||offset+frameBytes>data.length)throw Error('配乐文件不完整')
+  if(offset>0)chunks.push(data.subarray(offset+7,offset+frameBytes))
+  offset+=frameBytes
  }
  function feed(mux){
   let us=0
-  for(let i=0;i<chunks.length&&us<duration*1e6;i++){
-   let to=Math.min(duration*1e6,Math.round((i+1)*1024e6/48000))
+  for(let i=0;i<chunks.length&&us<length*1e6;i++){
+   let to=Math.min(length*1e6,Math.round((i+1)*1024e6/48000))
    mux.addAudioChunkRaw(chunks[i],'key',us,to-us,i?undefined:{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:2,sampleRate:48000,description:new Uint8Array([0x11,0x90])}})
    us=to
   }
@@ -159,8 +165,11 @@ async function probe(width){
  }
  return null
 }
-export async function produce(world,audio,{width=1920,music=true,titles=true,progress,signal}){
- const height=width*9/16,fps=30,frames=duration*fps
+export async function produce(world,audio,{width=1920,music=true,titles=true,short=false,progress,signal}){
+ const length=short?shortDuration:duration
+ const edits=short?walkEdit.slice(1).map(a=>a.start):cuts
+ const source=short?sourceTime:t=>t
+ const height=width*9/16,fps=30,frames=length*fps
  const cfg=await encoderFor(width)
  if(!cfg)throw Error('当前设备不支持所选清晰度的 H.264 编码。')
  const file=movieFile()
@@ -180,22 +189,24 @@ export async function produce(world,audio,{width=1920,music=true,titles=true,pro
   for(let n=0;n<frames;n++){
    if(signal.aborted)throw new DOMException('取消生成','AbortError')
    if(failed)throw failed
-   const t=n/fps,cut=cuts.findLast(k=>k<=t),blend=blendAt(cut)
-   if(cut&&t-cut<blend){
+   const time=n/fps,t=source(time),cut=edits.findLast(k=>k<=time)
+   const blend=cut?blendAt(source(cut)):0
+   if(cut&&time-cut<blend){
     if(prevTime!==cut){
      prevTime=cut
-     world.render(cut-1/fps,poseAt(cut-1/fps))
+     const last=source(cut-1/fps)
+     world.render(last,poseAt(last))
      prev.drawImage(src,0,0)
     }
    }
    world.render(t,poseAt(t));c.drawImage(src,0,0)
-   if(cut&&t-cut<blend){
-    c.globalAlpha=1-smooth((t-cut+1/fps)/blend);c.drawImage(prev.canvas,0,0);c.globalAlpha=1
+   if(cut&&time-cut<blend){
+    c.globalAlpha=1-smooth((time-cut+1/fps)/blend);c.drawImage(prev.canvas,0,0);c.globalAlpha=1
    }
-   captions(c,t,titles)
+   captions(c,t,titles,short)
    stamp(c)
-   if(t<.56||t>duration-1.15){
-    c.fillStyle='rgba(9,21,32,'+(1-smooth(Math.min(t/.56,(duration-t)/1.15)))+')';c.fillRect(0,0,width,height)
+   if(time<.56||time>length-1.15){
+    c.fillStyle='rgba(9,21,32,'+(1-smooth(Math.min(time/.56,(length-time)/1.15)))+')';c.fillRect(0,0,width,height)
    }
    let timestamp=Math.round(n*1e6/fps)
    const frame=new VideoFrame(c.canvas,{timestamp,duration:Math.round((n+1)*1e6/fps)-timestamp})

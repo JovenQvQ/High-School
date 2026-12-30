@@ -6,7 +6,7 @@ async function main(){
  try{
  const p=await b.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
  p.on('console',e=>console.log(e.text().slice(0,400)));p.on('pageerror',e=>console.error(e))
- if(action==='movie'||action==='silent')await p.addInitScript(()=>{
+ if(['movie','silent','student'].includes(action))await p.addInitScript(()=>{
   const proto=CanvasRenderingContext2D.prototype
   const {fillText,drawImage}=proto
   const marked=new WeakSet()
@@ -43,8 +43,8 @@ async function main(){
    assert.ok(await p.isVisible('#about'))
    await p.click('#about .close')
    const seek=t=>p.locator('#seek').evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},t)
-   await seek(113.9);assert.ok(await p.isHidden('#farewell'))
-   await seek(116);await p.waitForTimeout(1100)
+   await seek(158.9);assert.ok(await p.isHidden('#farewell'))
+   await seek(161);await p.waitForTimeout(1100)
    assert.match(await p.innerText('#farewell'),/Created by JovenQvQ/)
    await p.screenshot({path:out+'/ending.jpg',quality:94})
    await seek(0);assert.ok(await p.isHidden('#farewell'))
@@ -54,7 +54,7 @@ async function main(){
    const assert=require('node:assert/strict')
    const samples=await p.evaluate(()=>window.walkCheck())
    console.log('步行距离复核', samples)
-   assert.equal(samples.reduce((n,x)=>n+x.frames,0),900)
+   assert.equal(samples.reduce((n,x)=>n+x.frames,0),2130)
    assert.ok(samples.every(x=>x.min>.74))
    await p.click('#walk')
    await p.waitForTimeout(700)
@@ -64,7 +64,16 @@ async function main(){
    await p.mouse.move(600,421);await p.mouse.down();await p.mouse.move(490,421,{steps:5});await p.mouse.up()
    assert.ok(Math.abs(await yaw()-old)>.2)
    assert.equal(await p.getAttribute('#play','aria-pressed'),'true')
-   await p.click('#north');await p.click('#walk')
+   await p.click('#north')
+   assert.equal(await p.innerText('#total'),'01:11')
+   await p.locator('#seek').evaluate(el=>{el.value=30.1;el.dispatchEvent(new Event('input'))})
+   assert.equal(await p.innerText('#title'),'睿智楼窗边')
+   await p.click('#export')
+   assert.ok(await p.isChecked('#shortFilm'))
+   assert.equal(await p.innerText('#cutTime'),'01:17')
+   await p.click('#make .close')
+   await p.click('#walk')
+   assert.equal(await p.innerText('#total'),'02:45')
    assert.equal(await p.innerText('#now'),'00:00')
    for(const [num,name] of [[3,'entry'],[4,'path'],[8,'passage'],[9,'court']]){
     await p.click('#stops button:nth-child('+num+')')
@@ -99,7 +108,7 @@ async function main(){
   await p.click('#zoomIn');await p.click('#zoomOut')
   await p.click('#north')
   await p.click('#directory');await shot('places')
-  assert.equal(await p.locator('#list button').count(),19)
+  assert.equal(await p.locator('#list button').count(),25)
   await p.click('#list button:has-text("初中部")')
   for(let i=0;i<2;i++){
    const names=[['至真楼','至善楼','至美楼'],['启智楼','明智楼','睿智楼']][i]
@@ -112,19 +121,32 @@ async function main(){
    }
    if(i===0){await p.click('#directory');await p.click('#list button:has-text("高中部")')}else await p.click('#next')
   }
+  assert.equal(await title(),'睿智楼窗边')
+  await p.click('#next')
   assert.equal(await title(),'学生公寓')
+  const halls=['志洁楼','行芳楼','宁静楼','致远楼']
+  assert.deepEqual(await p.locator('#buildings button').allTextContents(),halls)
+  for(const name of halls){
+   const button=p.getByRole('button',{name,exact:true})
+   await button.click()
+   assert.equal(await title(),name)
+   assert.match(await p.innerText('#story'),halls.indexOf(name)<2?/女生宿舍/:/男生宿舍/)
+   await shot('dorm-'+halls.indexOf(name))
+   await button.click()
+   assert.equal(await title(),'学生公寓')
+  }
   await p.click('#info');assert.ok(await p.isVisible('#photoProof'));assert.equal(await p.locator('#photoProof a').count(),2)
   await p.click('#about summary');await shot('read')
   await p.keyboard.press('Escape')
-  await p.locator('#seek').evaluate(el=>{el.value=110;el.dispatchEvent(new Event('input'))})
+  await p.locator('#seek').evaluate(el=>{el.value=155;el.dispatchEvent(new Event('input'))})
   assert.equal(await title(),'集体跑操');await shot('field')
   await p.click('#full');await p.waitForTimeout(120);await p.click('#full')
   await p.click('#export');await shot('settings')
   await p.click('#render');await p.click('#stop')
   await p.waitForSelector('#render:visible');console.log('取消后',await p.innerText('#warning'))
   await p.click('#make .close')
-  await p.locator('#seek').evaluate(el=>{el.value=119.7;el.dispatchEvent(new Event('input'))})
-  await p.click('#play');await p.waitForTimeout(660);assert.equal(await time(),'02:00')
+  await p.locator('#seek').evaluate(el=>{el.value=164.7;el.dispatchEvent(new Event('input'))})
+  await p.click('#play');await p.waitForTimeout(660);assert.equal(await time(),'02:45')
   await p.click('#play');await p.waitForTimeout(300);assert.equal(await time(),'00:00')
   await p.click('#play');await p.click('#reset')
   await p.setViewportSize({width:350,height:700})
@@ -137,7 +159,7 @@ async function main(){
   await p.setViewportSize({width:390,height:844})
   await p.click('#walk')
   const visited=[]
-  for(let n=0;n<75;n++){
+  for(let n=0;n<170;n++){
    await p.waitForTimeout(500)
    const name=await p.innerText('#title')
    if(name!==visited.at(-1)){
@@ -147,9 +169,9 @@ async function main(){
    if(await p.getAttribute('#walk','aria-pressed')==='false')break
   }
   console.log(visited,await p.innerText('#now'))
-  assert.deepEqual(visited,['走进校门','树荫小径','教学连廊','楼间庭院'])
+  assert.deepEqual(visited,['走进校门','树荫小径','教学连廊','楼间庭院','睿智楼窗边','公寓拱廊','草坪边上','竹林小路','球台之间','跑道内侧'])
   assert.equal(await p.getAttribute('#play','aria-pressed'),'false')
-  assert.equal(await p.innerText('#now'),'00:59')
+  assert.equal(await p.innerText('#now'),'02:30')
  }
  if(action==='track'||action==='verify'){
   await p.setViewportSize({width:1920,height:1080});await p.waitForTimeout(120)
@@ -184,25 +206,29 @@ async function main(){
   console.log('西侧直道和西南弯道采样',result)
   require('node:assert/strict').ok(result.tested>8400&&result.missing===0)
  }
- if(action==='movie'||action==='silent'){
+ if(['movie','silent','student'].includes(action)){
   const download=p.waitForEvent('download',{timeout:300000})
   await p.click('#export')
   await p.waitForSelector('#render:enabled')
+  if(action==='student'){
+   await p.check('#shortFilm')
+   require('node:assert/strict').equal(await p.innerText('#cutTime'),'01:17')
+  }
   if(action==='silent'){await p.click('label:has([value="1280"])');await p.uncheck('#score');await p.uncheck('#captions')}
   require('node:assert/strict').equal(await p.inputValue('[name=size]:checked'),action==='silent'?'1280':'1920')
   await p.click('#render')
   await p.waitForSelector('#save[href]',{timeout:240000})
   const check=await p.evaluate(()=>window.authorCheck)
   console.log('右下角水印和片尾署名',check)
-  require('node:assert/strict').deepEqual(check,{frames:3600,credits:180,wrongPosition:0})
+  require('node:assert/strict').deepEqual(check,{frames:action==='student'?2310:4950,credits:180,wrongPosition:0})
   console.log(await p.locator('#stats').innerText())
   require('node:assert/strict').match(await p.innerText('#stats'),action==='silent'?/1280 × 720.*静音/:/1920 × 1080.*含配乐/)
   await p.click('#save')
-  await (await download).saveAs(out+(action==='silent'?'/silent.mp4':'/tour.mp4'))
+  await (await download).saveAs(out+'/'+(action==='movie'?'tour':action)+'.mp4')
  }
  if(action==='preview'){
   await p.setViewportSize({width:1440,height:810});await p.waitForTimeout(90)
-  const times=JSON.parse(process.argv[3]||'[0,8,15,23,28,31,34,36,41,49,57,64,69,75,78,81,84,88,91,93,96,98,100,104,107,110,116]')
+  const times=JSON.parse(process.argv[3]||'[0,8,15,23,28,31,34,36,41,49,57,64,69,73,76,79,85,91,95,98,102,108,114,119,122,124,126,129,134,138,142,148,152,155,162]')
   for(const t of times){
    const jpg=await p.evaluate(t=>{window.show(...(typeof t=='number'?[t]:t));return document.querySelector('canvas').toDataURL('image/jpeg',.93).split(',')[1]},t)
    fs.writeFileSync(out+'/s'+(typeof t==='number'?t:t[0])+'.jpg',Buffer.from(jpg,'base64'))

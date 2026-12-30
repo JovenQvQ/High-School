@@ -77,6 +77,10 @@ export function sitePlan(k,resolution){
  rect(340,156.5,68,33,'#e3dac5');rect(340,189.8,65,19.4,'#e2d8c7')
  rect(340,192,79,7,'#d8cbb8')
  rect(340,255,62,7,'#d1c8b6')
+ // The central path connects the two residential arcades.
+ for(let x of [303,385])for(let z of [21,58])rect(x,z,5,5.6,'#e2d6bf')
+ rect(379,39.5,154,5.8,'#d8cdb7')
+ for(let x of [317,349,383,399,431,457])rect(x,39.5,4,17,'#e4d8bf')
  for(let x of [340,424])rect(x,67.7,74,5,'#d8cdb7')
  for(let x of [311,369])rect(x,129,6,55,'#dfd3bf')
  for(let x of [341,428])for(let z of [31,49])rect(x,z,67,5,'#e4d8bf')
@@ -261,6 +265,14 @@ export function landscape(k,tree,bush,paving){
  for(let s of [-1,1])for(let x of [345,427])for(let z of [34,46]){
   garden(x+s*14.5,z,15.5,4.8)
   tree(x+s*14.5,z,6.6,0)
+ }
+ for(const x of [345,427]){
+  garden(x-26,68.55,24,2.85)
+  garden(x+16,68.2,29,2.86)
+  for(let j=0;j<4;j++)bush(x-36+j*4,68.1,1.56,1.2,1.13)
+  for(let z of [21,58]){
+   for(const side of [-1,1])bush(x-41.66,z+side*3.33,.81,.91,.86)
+  }
  }
  // Shade beside the blue courts, with clear paths behind the stand.
  for(let j=0;j<10;j++){

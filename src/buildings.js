@@ -1,3 +1,4 @@
+import {pairs,halls,bridgeX,courtZ} from './residences.js'
 import {schoolWings,arcGeometry} from './wings.js'
 import * as T from 'three'
 import {r,pi,tau,canvas,map,geo,C} from './kit.js'
@@ -84,7 +85,7 @@ export function architecture(k){
  // Recessed stairs and twin end bays in the 2019 view of the residences.
  function residence(x){
   const front=x-36.56,arc=arcGeometry(),archMat=new T.MeshLambertMaterial({side:T.DoubleSide})
-  for(const z of [21,58]){
+  for(const {z,name,latin} of halls.filter(h=>h.x===x)){
    const X=x-29
    block(x+5.4,z,57.2,16,7,3.54,1)
    box(X,13.3,z,15.12,26.6,17.8,russet)
@@ -108,23 +109,76 @@ export function architecture(k){
      box(a-.17,y,z+sign*8.646,.54,.51,.067,0x758083)
     }
    }
-   box(front-.06,13.32,z,.17,26.28,6.89,0x60352f)
-   for(let j=0;j<7;j++){
-    const y=j*3.76
-    box(front-.86,y+.32,z,1.86,.69,6.9,ivory)
-    box(front-.15,y+1.74,z+1,.21,2.38,1.32,0x324857)
-    box(front-1.61,y+1.52,z,.09,.097,6.83,0xcfd0c4)
-    box(front-1.61,y+1.01,z,.07,.065,6.83,0xaba697)
-    for(let i=-7;i<=7;i++)box(front-1.6,y+1.04,z+i*.44,.058,.96,.053,0xb4ada0)
+   // A deep, open landing projects past the two brick window bays. The
+   // vertical lettering faces south on the return of the white stair tower.
+   const nose=front-4.82
+   box(front-.06,13.32,z,.17,26.28,6.89,0x985039)
+   for(const s of [-1,1]){
+    box(front-3.07,14.81,z+s*3.62,3.58,22.15,.88,ivory)
+    box(front-3.07,1.9,z+s*2.72,3.58,3.8,2.68,russet)
+    box(nose-.04,1.38,z+s*1.51,.16,2.76,.29,ivory)
+    box(nose+1,1.42,z+s*.667,.18,2.81,1.29,0x25383a)
+    box(nose+.88,1.52,z+s*.07,.09,.68,.04,cream)
    }
-   put(arc,ivory,front-1.56,25.34,z,6.85,.81,1,-pi/2,0,0,archMat)
-   box(X-.81,22.66,z,17.32,.72,18.24,ivory)
-   for(let i=-5;i<=5;i++)box(front-1.56,25.97,z+i*1.64,1.48,.76,.31,cream)
+   put(arc,ivory,nose-.12,2.52,z,3.29,.56,1,-pi/2,0,0,archMat)
+   put(arc,russet,nose-.145,2.69,z,3.34,.56,1,-pi/2,0,0,archMat)
+   box(front-3.1,3.58,z,3.59,.69,8.11,russet)
+   for(let j=0;j<3;j++)box(nose-.19-j*.32,.158-.052*j,z,.32,.312-.104*j,3.75+j*.2,stone)
+   box(nose-.11,3.47,z,.12,.51,.83,0x315568)
+   k.sign(name,nose-.186,3.47,z,.76,.32,'#fff3cf',false,null,-pi/2)
+   for(let i=0;i<3;i++)for(let j=0;j<2;j++)box(nose-.09,1.5+.47*j,z-2.2-i*.43,.074,.375,.35,0xf5e6ce)
+   box(front-2.34,.145,z,4.96,.29,2.81,stone)
+   for(let j=1;j<7;j++){
+    const y=j*3.76
+    box(front-2.43,y+.215,z,4.83,.43,6.9,ivory)
+    box(front-.16,y+1.6,z+1,.21,2.38,1.32,0x324857)
+    box(nose+.18,y+1.45,z,.092,.095,6.55,ivory)
+    box(nose+.18,y+.56,z,.074,.065,6.55,stone)
+    for(let i=-10;i<=10;i++)box(nose+.18,y+.98,z+i*.312,.044,.89,.044,0xbbb6a6)
+    // Drying poles, a few shirts and trousers seen in the alumni snapshot.
+    box(nose+1.4,y+3.15,z,.053,.057,6.51,0xb8c0bf)
+    if(j!==3&&j!==6)for(let i=0;i<5;i++){
+     const u=z+(i-2)*.62+.65*Math.cos(j+x)
+     const shade=[0x243444,0xf7f1e3,0x46596a,0xb7c6d6,0x353039][(i+j)%5]
+     box(nose+1.4,y+3.07,u,.026,.14,.025,stone)
+     if((i+j)%3===0){
+      for(let d of [-1,1])box(nose+1.4,y+2.51,u+d*.096,.105,1,.168,0x273138)
+     }else{
+      box(nose+1.4,y+2.64,u,.14,.71,.4,shade)
+      box(nose+1.4,y+2.86,u,.128,.23,.58,shade)
+     }
+    }
+   }
+   box(front-2.4,26,z,5.23,1.04,8.43,ivory)
+   roof(front-1.5,26.57,z,6.29,8.06,2.08)
+   const plaque=canvas(390,800)
+   plaque.textBaseline='middle';plaque.textAlign='center'
+   plaque.font='600 209px "PingFang SC","Microsoft YaHei",sans-serif'
+   plaque.fillStyle='#86532f'
+   Array.from(name).forEach((l,i)=>plaque.fillText(l,265,138+262*i))
+   plaque.translate(72,400);plaque.rotate(pi/2)
+   plaque.font='600 79px Arial,sans-serif'
+   plaque.fillText(latin,0,0,742)
+   face(front-3.08,17.95,z+4.09,3.37,7.5,new T.MeshLambertMaterial({map:map(plaque),transparent:true,depthWrite:false}))
+   const side=Math.sign(courtZ-z),entry=z+side*9.05
+   for(const d of [-1,1]){
+    box(X+d*.84,1.62,entry,1.65,2.52,.14,dark)
+    box(X+d*.84,1.09,entry+side*.11,1.63,.12,.12,cream)
+    box(X+d*.14,1.61,entry+side*.16,.053,.75,.13,stone)
+    box(X+d*1.78,1.72,entry,.18,2.72,.32,ivory)
+   }
+   box(X,3.54,entry,4.5,.8,.42,0x833929)
+   k.sign(name,X,3.54,entry+side*.23,2.09,.74,'#ffe4aa',false,null,side>0?0:pi)
+   box(X,4.15,entry+side*.42,4.86,.34,1.91,cream)
+   box(X,.184,entry+side*.73,4.76,.37,1.94,stone)
    roof(X-.84,26.56,z,17.26,18.47,2.15)
+   // Long roof ridge with a light band of open vents above the blue tiles.
+   box(x+5.4,29.04,z,57.1,.23,1.71,ivory)
+   for(let i=-9;i<=9;i++)box(x+5.4+i*3.13,28.43,z,.33,1.18,1.5,ivory)
    ao(X,z,25,25)
   }
   // Glazed bridge over a five-bay arcade.
-  const X=front+2.7,Z=39.5
+  const X=bridgeX(x),Z=courtZ
   box(X,4.88,Z,7.22,.52,19.5,ivory)
   box(X,6.17,Z,5.71,2.35,19.42,russet)
   roof(X,7.49,Z,6.1,19.42,1.14)
@@ -144,7 +198,28 @@ export function architecture(k){
     for(let i=-1;i<2;i++)box(X+sign*3.09,6.16,pos+i*.86,.08,1.23,.068,cream)
    }
   }
-  for(let j=0;j<3;j++)box(front-1.63-.28*j,.33-.10*j,Z,1.15,.17,17.8+j*.51,stone)
+  // Return steps, shaded tile joints and warm ceiling fixtures.
+  for(const side of [-1,1])for(let j=0;j<3;j++)
+   box(X+side*(4.055+.364*j),.159-.061*j,Z,.39,.31-.102*j,17.8+j*.42,stone)
+  for(let j=-4;j<=4;j++)box(X,.388,Z+j*1.92,7.8,.005,.024,0xab9d89,0,undefined,false)
+  for(let j=-3;j<=3;j++)box(X+j,.389,Z,.022,.006,19.22,0xab9d89,0,undefined,false)
+  for(let j=-2;j<=2;j++){
+   cyl(X,4.5,Z+j*3.88,.31,.16,0x4d5657)
+   cyl(X,4.395,Z+j*3.88,.268,.09,0xfff3cb)
+  }
+  for(let side of [-1,1]){
+   const u=Z+side*5.8
+   box(X,1.92,u,2.56,1.48,.17,0x444e4d)
+   box(X,1.92,u-side*.1,2.41,1.32,.06,0x35615f)
+   for(let i=-1;i<=1;i++)box(X+i*.72,1.8,u-side*.15,.61,.89,.06,i?0xfaf3d8:0xf0d4ab)
+   for(let i of [-1,1])box(X+i,.86,u,.09,1.12,.12,0x455052)
+   box(X,2.74,u,2.91,.12,.49,slate)
+   for(let dx of [-2,2]){
+    cyl(X+dx,.624,u,.276,.48,0xad5838)
+    cyl(X+dx,.858,u,.33,.08,0xc57244)
+    orb(X+dx,1.08,u,.42,.394,.43,0x4c783f)
+   }
+  }
   box(X,.216,Z,7.84,.34,19.24,cream)
   for(const sign of [-1,1]){
    box(front-3.54,1.42,Z+sign*7.6,.13,2.84,.13,0x4a5951)
@@ -244,6 +319,13 @@ export function architecture(k){
  }
  main()
  schoolWings(k,roof,bays)
+ // Short recessed lookout at the north end of the high-school wing.
+ for(const y of [7.79,11.585,15.38]){
+  box(286,y,79.45,7.67,.22,2.15,ivory)
+  box(286,y+.55,78.55,7.62,.94,.29,russet)
+  box(286,y+1.07,78.55,7.76,.13,.4,ivory)
+  for(const x of [282.42,289.58])box(x,y+1.88,79.43,.49,3.79,2.11,russet)
+ }
  // The classroom blocks stop at the end towers. Their south façades are
  // recessed behind open galleries, leaving the ground-floor path continuous.
  for(let dir of [-1,1])for(let z of [89,127,165]){
@@ -260,7 +342,7 @@ export function architecture(k){
   ao(x,z,67,22,.152)
  }
  for(let z of [18,55])block(46,z,56,16,6,3.81,1)
- for(const x of [345,427])residence(x)
+ for(const {x} of pairs)residence(x)
  // The retractable gates stay partly open at the two pedestrian entrances.
  for(const s of [-1,1]){
   const grey=0xaab1b4,iron=0x3a5156

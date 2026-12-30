@@ -201,14 +201,19 @@ aside{display:flex;right:18px;top:77px}.tools{display:flex}.tools button{height:
 #walk{height:44px;gap:8px;padding:0 17px;border-radius:24px;font-size:14px}
 #walk b{font-weight:550}
 #walk[aria-pressed=true]{color:#fff;background:#256556}
-#walkTag{font-size:12px;letter-spacing:.1em;color:#f6ffed;background:#225b50;display:inline-block;border-radius:16px;padding:5px 12px;margin-bottom:9px;font-weight:600}
+#walkTag{font-size:12px;letter-spacing:.1em;color:#f6ffed;background:#225b50;display:inline-flex;align-items:center;pointer-events:auto;border-radius:20px;margin-bottom:9px;font-weight:600;box-shadow:0 2px 9px #102a251b}
+#walkTag button{height:34px;width:36px;border-radius:20px}
+#walkTag button:hover{background:#ffffff26}
+#walkTag svg{width:16px;height:16px}
+.dormFocus #story{font-size:14px}
+@media(max-width:720px){.dormFocus #story{font-size:12px}}
 .walkStop em{color:#d5ffca}
 .walking .light{background:radial-gradient(ellipse 51% 44% at 12% 6%,#fffff3ed,transparent 95%),linear-gradient(#e7f6fb8c,transparent 24%)}
 .walking #story{text-shadow:0 0 6px #fff,0 0 16px #fff}
 @media(max-width:900px){#walk{height:36px;font-size:13px;padding:0 11px;gap:5px}#walk svg{width:17px}#brand small,#brand i{display:none}}
-@media(max-width:530px){#brand span{display:none}#walk{gap:3px;padding:0 9px;font-size:12px}#walkTag{font-size:10px;margin-bottom:6px;padding:4px 9px}}
+@media(max-width:530px){#brand span{display:none}#walk{gap:3px;padding:0 9px;font-size:12px}#walkTag{font-size:11px;margin-bottom:6px}}
 @media(max-width:389px){#export b span{display:none}}
-@media(max-height:520px) and (orientation:landscape){#walkTag{display:none}}
+@media(max-height:520px) and (orientation:landscape){#walkTag{margin-bottom:2px}#walkTag button{height:28px}.walking #story{display:none}}
 .res input:disabled+span{opacity:.48;cursor:not-allowed}
 #render:disabled{opacity:.6;cursor:wait}
 #premade{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:17px;border-top:1px solid #d4e0e0;padding-top:12px;font-size:13px;color:#536970}
@@ -233,6 +238,7 @@ aside{display:flex;right:18px;top:77px}.tools{display:flex}.tools button{height:
  #options{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
  .res{grid-row:span 2;margin:0}.res span{padding:10px 0;font-size:13px}
  .setting{font-size:13px;margin:0}
+ #route{grid-column:1/-1}
  #render{grid-column:1/-1}#make .wide{margin-top:6px;min-height:38px;padding:8px 0}
  #premade{margin-top:9px;padding-top:4px}
 }

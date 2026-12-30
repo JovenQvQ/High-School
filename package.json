@@ -1,11 +1,12 @@
 {
   "name": "lianxi-campus-tour",
   "private": true,
-  "version": "3.3.0",
+  "version": "3.4.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.cjs",
     "render": "node scripts/check.cjs movie",
+    "render:student": "node scripts/check.cjs student",
     "test": "node scripts/check.cjs verify",
     "test:devices": "node scripts/devices.cjs",
     "test:walk": "node scripts/check.cjs follow",

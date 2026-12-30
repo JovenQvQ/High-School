@@ -1,3 +1,6 @@
+import {duration} from './tour.js'
+// Keep the formations at the same points in the opening and closing shots.
+const studentTime=t=>t-30-(t>=67 ? duration-120 : 0)
 import {venues} from "./venues.js"
 import * as T from "three"
 import {geo,kit,r,pi,tau,C,V,canvas,map} from "./kit.js"
@@ -112,13 +115,13 @@ export function createWorld(el,touch){
  function render(t,pose,ar=1){
   const [x,y,z,tx,ty,tz,fov]=pose
   camera.near=y<2.1?.15:Math.max(.48,Math.min(3.8,y*.031));camera.position.set(x,y,z);camera.lookAt(tx,ty,tz);camera.fov=fov;camera.updateProjectionMatrix()
-  let u=T.MathUtils.smoothstep(t,95,119)
+  let u=T.MathUtils.smoothstep(t,duration-25,duration-1)
   sun.color.copy(clear).lerp(warm,u);sun.intensity=2.81+u*.08;hemi.intensity=1.46-u*.29
   scene.fog.color.copy(fog).lerp(apricot,u)
-  env(t,u,camera);students(t-30);flag(t);birds(t)
+  env(t,u,camera);students(studentTime(t));flag(t);birds(t)
   renderer.render(scene,camera)
   if(!baked){renderer.shadowMap.autoUpdate=false;baked=true}
  }
  function size(w,h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
- return {renderer,scene,camera,size,render,students}
+ return {renderer,scene,camera,size,render,students,studentTime}
 }

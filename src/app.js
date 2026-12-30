@@ -1,7 +1,8 @@
+import {halls,dormView,onResidence} from './residences.js'
 import {Vector3, MathUtils} from 'three'
 import {createWorld} from './world.js'
 import {schoolNames,schoolFront} from './wings.js'
-import {duration,scenes,poseAt,indexAt,cuts,outro,walkStops,endOf,blendAt} from './tour.js'
+import {duration,scenes,poseAt,indexAt,cuts,outro,walkStops,walkTime,walkEdit,walkDuration,shortDuration,sourceTime,endOf,blendAt} from './tour.js'
 import {produce,soundtrack,encoderFor,dedication,byline} from './film.js'
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
 const icons={
@@ -38,7 +39,9 @@ const {clamp,lerp}=MathUtils
 async function boot(){
  await document.fonts.load('54px LXBrush')
  const touch=matchMedia('(pointer:coarse)').matches
- const w=createWorld(el,touch),track=soundtrack(),music=new Audio(track.url)
+ const w=createWorld(el,touch),track=soundtrack(),fullMusic=new Audio(track.url)
+ let music=fullMusic,studentTrack,studentMusic
+ function shortTrack(){return studentTrack??=soundtrack(true)}
  let sec=0,current=-1,playing=false,anchor=0,epoch=0,custom=false,dirty=true,labels=true,enabled=true,exporting=false,ac=null
  let selectedDetail=-1,pose=poseAt(0),detailMode=false,pausedAuto=false
  let walkingOnly=false,returnTime=0,heading=0,elevation=0,zoom=1
@@ -56,6 +59,7 @@ async function boot(){
   w.size(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio))
   if(selectedDetail>=0){
    const s=scenes[current]
+   if(s.dorm)pose=dormView(selectedDetail,w.camera.aspect)
    if(s.monument)pose[6]=monumentView(selectedDetail)[6]
    if(s.detail)pose=insertView(s,selectedDetail)
   }
@@ -69,19 +73,28 @@ async function boot(){
   btn.setAttribute('aria-label',s.name);btn.onclick=()=>jump(i)
   stops.push(btn);$('stops').append(btn)
   if(i>0){
-   const tick=document.createElement('i');tick.className='tick';tick.style.left=100*s.start/duration+'%';$('rail').prepend(tick)
    if(s.walk){btn.classList.add('walkStop');continue}
    let m=document.createElement('button');m.className='pin';m.innerHTML=svg('pin')+s.name;m.style.setProperty('--stalk','32px')
    m.onclick=()=>jump(i);m.hidden=true;$('markers').append(m);markers.push({m,i})
   }
  }
- const directoryGroups=[[0,6,'校门与广场'],[6,10,'教学区'],[10,15,'校园生活'],[15,scenes.length,'体育运动']]
+ function timeline(short){
+  all('#rail .tick').forEach(el=>el.remove())
+  const total=short?walkDuration:duration
+  $('seek').max=total;$('total').textContent=time(total)
+  for(const s of (short?walkEdit:scenes)){
+   if(!s.start||s.start>=total)continue
+   const tick=document.createElement('i');tick.className='tick';tick.style.left=100*s.start/total+'%';$('rail').prepend(tick)
+  }
+ }
+ timeline(false)
+ const directoryGroups=[[0,6,'校门与广场'],[6,11,'教学区'],[11,19,'校园生活'],[19,scenes.length,'体育运动']]
  for(const [lo,hi,name] of directoryGroups){
   let g=document.createElement('section')
   g.innerHTML='<h3>'+name+'</h3>'
   for(let i=lo;i<hi;i++){
    const b=document.createElement('button'),s=scenes[i]
-   b.innerHTML='<img alt="" src="'+stops[i].querySelector('img').src+'"><span>'+s.name+'<small>'+(['校园鸟瞰','学府路 99 号','学生视角 · 入校','学生视角 · 步道','升旗与晨会','学术报告厅','至真、至善、至美','学生视角 · 廊下','学生视角 · 庭院','启智、明智、睿智','男生与女生宿舍','学生食堂','足球与铜像','演出与典礼','竹林与石板路','北侧与看台后方','看台后的球台','绿茵场与看台','环形跑道'][i])+'</small></span>'
+   b.innerHTML='<img alt="" src="'+stops[i].querySelector('img').src+'"><span>'+s.name+'<small>'+(['校园鸟瞰','学府路 99 号','学生视角 · 入校','学生视角 · 步道','升旗与晨会','学术报告厅','至真、至善、至美','学生视角 · 廊下','学生视角 · 庭院','启智、明智、睿智','学生视角 · 窗边','四栋宿舍楼','学生视角 · 拱廊','学生食堂','足球与铜像','学生视角 · 草坪','演出与典礼','学生视角 · 林间','竹林与石板路','北侧与看台后方','看台后的球台','学生视角 · 球台','绿茵场与看台','学生视角 · 慢跑','环形跑道'][i])+'</small></span>'
    b.onclick=()=>{$('places').close();jump(i)}
    g.append(b)
   }
@@ -127,6 +140,12 @@ async function boot(){
   if(scenes[current].monument){
    document.body.classList.add('sculpture')
    pose=monumentView(index)
+  }else if(scenes[current].dorm){
+   const h=halls[index]
+   pose=dormView(index,w.camera.aspect)
+   $('title').textContent=h.name
+   $('story').textContent=h.group+' · 校友回忆，方位示意'
+   document.body.classList.add('dormFocus')
   }else if(scenes[current].detail){
    pose=insertView(scenes[current],index)
    if(scenes[current].memory)memoryLabel(true)
@@ -140,6 +159,11 @@ async function boot(){
  }
  function restoreDetail(){
   if(selectedDetail>=0&&scenes[current]?.memory)memoryLabel(false)
+  if(selectedDetail>=0&&scenes[current]?.dorm){
+   $('title').textContent=scenes[current].name
+   $('story').textContent=scenes[current].caption
+   document.body.classList.remove('dormFocus')
+  }
   selectedDetail=-1;custom=false;dirty=true
   document.body.classList.remove('sculpture')
   all('#buildings button').forEach(b=>b.setAttribute('aria-pressed','false'))
@@ -165,7 +189,7 @@ async function boot(){
    resetHead()
    document.body.classList.toggle('walking',!!s.walk)
    $('walkTag').hidden=!s.walk
-   if(s.walk)$('walkTag').textContent='学生视角　'+pad(walkStops.indexOf(s)+1)+' / 04'
+   if(s.walk)$('walkCount').textContent='学生视角　'+pad(walkStops.indexOf(s)+1)+' / '+pad(walkStops.length)
    updateHint()
    document.body.classList.toggle('inside',i>0&&!isEnd)
    $('title').textContent=i===0||isEnd?'濂溪区第一中学':s.name
@@ -174,7 +198,7 @@ async function boot(){
    $('story').textContent=s.caption
    $('photoProof').hidden=s.name!=='学生公寓'
    $('note').hidden=!s.note;$('note').textContent=s.note||''
-   const details=s.monument?plazaDetails:schoolNames[s.dept]||[]
+   const details=s.dorm?halls.map(h=>[h.name]):s.monument?plazaDetails:schoolNames[s.dept]||[]
    if(s.detail)details.push([s.detail])
    if(s.alternate)details.push(s.alternate)
    $('buildings').hidden=!details.length
@@ -190,9 +214,10 @@ async function boot(){
    const strip=$('stops')
    strip.scrollTo({left:stops[i].offsetLeft+stops[i].offsetWidth/2-strip.clientWidth/2,behavior:reduce?'instant':'smooth'})
   }
-  $('now').textContent=time(sec)
-  $('seek').value=sec;$('seek').setAttribute('aria-valuetext',time(sec))
-  $('passed').style.width=100*sec/duration+'%'
+  const local=clockTime()
+  $('now').textContent=time(local)
+  $('seek').value=local;$('seek').setAttribute('aria-valuetext',time(local))
+  $('passed').style.width=100*local/(walkingOnly?walkDuration:duration)+'%'
  }
  function adapted(p){
   const ar=w.camera.aspect
@@ -219,13 +244,14 @@ async function boot(){
   const angle=Math.atan2(pose[0]-pose[3],pose[2]-pose[5])*180/Math.PI
   $('needle').style.rotate=angle+'deg';dirty=false
  }
+ function clockTime(){return walkingOnly?walkTime(sec):sec}
  function playback(){
   const end=sec>=duration
   $('creditLink').hidden=playing
   icon('play',playing?'pause':end?'replay':'play',playing?'暂停漫游':end?'重新播放':'播放漫游')
   $('play').setAttribute('aria-pressed',String(playing))
   if(!playing||!enabled){music.pause();return}
-  music.currentTime=sec
+  music.currentTime=clockTime()
   music.play().catch(e=>{if(e.name!=='AbortError'){enabled=false;icon('sound','muted','开启配乐')}})
  }
  function pause(){
@@ -233,7 +259,7 @@ async function boot(){
  }
  function start(){
   if(sec>=duration){sec=0}
-  restoreDetail();playing=true;epoch=performance.now();anchor=sec;playback();dirty=true
+  restoreDetail();playing=true;epoch=performance.now();anchor=clockTime();playback();dirty=true
  }
  function toggle(){if(playing)pause();else start()}
  function dissolve(milliseconds=440){
@@ -245,16 +271,31 @@ async function boot(){
  }
  function resetHead(){heading=0;elevation=0;zoom=1}
  function walkMode(active){
+  if(active===walkingOnly)return
+  music.pause()
   walkingOnly=active
+  music=active?(studentMusic??=new Audio(shortTrack().url)):fullMusic
+  timeline(active)
   $('walk').setAttribute('aria-pressed',String(active))
   $('walk').setAttribute('aria-label',active?'退出步行':'学生视角')
-  $('walk').title=active?'退出学生视角':'连续播放四段学生视角'
+  $('walk').title=active?'退出学生视角':'连续播放十段学生视角'
   $('walk').querySelector('b').textContent=active?'退出步行':'学生视角'
  }
+ // Jump within the first-person cut without losing the return point.
+ function walkBy(delta){
+  if(exporting||!scenes[current].walk)return
+  const entering=!walkingOnly
+  if(entering)returnTime=sec
+  const i=(walkStops.indexOf(scenes[current])+delta+walkStops.length)%walkStops.length
+  walkMode(true);dissolve();seek(walkStops[i].start)
+  if(entering&&playing)playback()
+ }
+ $('walkPrev').onclick=()=>walkBy(-1)
+ $('walkNext').onclick=()=>walkBy(1)
  $('walk').onclick=()=>{
   if(walkingOnly){walkMode(false);pause();dissolve();seek(returnTime);return}
   returnTime=sec
-  jump(scenes.indexOf(walkStops[0]));walkMode(true);start()
+  jump(scenes.indexOf(walkStops[0]));walkMode(true);draw();start()
  }
  function jump(i){
   if(exporting)return
@@ -262,9 +303,9 @@ async function boot(){
   dissolve();pause();restoreDetail();sec=scenes[(i+scenes.length)%scenes.length].start;draw();playback()
  }
  function seek(t){
-  walkMode(false);restoreDetail();sec=clamp(t,0,duration);anchor=sec;epoch=performance.now();dirty=true
+  restoreDetail();sec=clamp(t,0,duration);anchor=clockTime();epoch=performance.now();dirty=true
   if(sec>=duration)pause()
-  if(playing&&enabled)music.currentTime=sec
+  if(playing&&enabled)music.currentTime=clockTime()
   if(!playing)playback()
   draw()
  }
@@ -272,19 +313,15 @@ async function boot(){
   requestAnimationFrame(tick)
   if(exporting||document.hidden)return
   if(playing){
-   let before=sec;sec=Math.min(duration,anchor+(t-epoch)/1000)
-   const prevScene=scenes[current]
-   if(walkingOnly && prevScene?.walk && sec>=endOf(prevScene)){
-    const next=walkStops[walkStops.indexOf(prevScene)+1]
-    if(next){
-     sec=next.start+(sec-endOf(prevScene));epoch=t;anchor=sec
-     if(enabled&&Math.abs(music.currentTime-sec)>.25)music.currentTime=sec
-    }else{sec=endOf(prevScene)-.04;pause();walkMode(false)}
-   }
+   const before=sec,elapsed=anchor+Math.max(0,t-epoch)/1000
+   if(walkingOnly){
+    sec=sourceTime(Math.min(walkDuration-.04,elapsed))
+    if(elapsed>=walkDuration){pause();walkMode(false)}
+   }else sec=Math.min(duration,elapsed)
    const cut=cuts.findLast(x=>x>before&&x<=sec)
    if(cut)dissolve(1000*blendAt(cut))
    if(sec>=duration)pause()
-   if(enabled&&music.readyState>=2&&!music.paused&&Math.abs(music.currentTime-sec)>.33)music.currentTime=sec
+   if(enabled&&music.readyState>=2&&!music.paused&&Math.abs(music.currentTime-clockTime())>.33)music.currentTime=clockTime()
    dirty=true
   }
   if(dirty){draw()}
@@ -314,9 +351,12 @@ async function boot(){
   let py=Math.max(minHeight,Y+Math.sin(pitch)*radius)
   const inWing=(px>31&&px<122||px>208&&px<293)&&pz>78&&pz<192
   const inMain=px>94&&px<237&&pz>20&&pz<62
-  const inDorm=px>304&&px<464&&pz>11&&pz<66
+  const inDorm=onResidence(px,pz)
   const inDining=px>309&&px<372&&pz>85&&pz<156
   const inHall=px>298&&px<381&&pz>195&&pz<256
+  // A narrow alley separates the two pairs. Stop at the wall when
+  // orbiting a name plaque rather than teleporting to a rooftop.
+  if(s.dorm&&selectedDetail>=0&&py<31&&(inDorm||inWing))return
   if(inWing||inMain||inDorm||inDining||inHall)py=Math.max(py,inMain?44:inDining?18:inHall?25:31)
   pose=[px,py,pz,X,Y,Z,f];custom=dirty=true
  }
@@ -367,8 +407,9 @@ async function boot(){
  }
  $('north').onclick=()=>{dissolve();resetHead();restoreDetail()}
  $('brand').onclick=$('reset').onclick=()=>jump(0)
- $('prev').onclick=()=>jump(current-1);$('next').onclick=()=>jump(current+1)
- $('seek').oninput=e=>seek(+e.target.value)
+ const moveBy=delta=>walkingOnly?walkBy(delta):jump(current+delta)
+ $('prev').onclick=()=>moveBy(-1);$('next').onclick=()=>moveBy(1)
+ $('seek').oninput=e=>seek(walkingOnly?sourceTime(Math.min(walkDuration-.04,+e.target.value)):+e.target.value)
  $('play').onclick=toggle
  $('seek').onkeydown=e=>{if(e.code==='Space'){e.preventDefault();toggle()}}
  $('sound').onclick=()=>{enabled=!enabled;icon('sound',enabled?'music':'muted',enabled?'关闭配乐':'开启配乐');playback()}
@@ -389,9 +430,14 @@ async function boot(){
   $('copyright').scrollTop=0
  }
  $('creditLink').onclick=$('aboutWork').onclick=showCredits
+ $('shortFilm').onchange=()=>$('cutTime').textContent=time($('shortFilm').checked?shortDuration:duration)
  $('export').onclick=()=>{
   if(exporting)return
   $('score').checked=enabled
+  if(!$('options').hidden){
+   $('shortFilm').checked=walkingOnly
+   $('shortFilm').onchange()
+  }
   open('make')
   $('make').scrollTop=0
  }
@@ -403,8 +449,8 @@ async function boot(){
  document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||exporting||e.target.matches('input'))return
   if(e.code==='Space'){e.preventDefault();toggle()}
-  else if(e.code==='ArrowLeft')jump(current-1)
-  else if(e.code==='ArrowRight')jump(current+1)
+  else if(e.code==='ArrowLeft')moveBy(-1)
+  else if(e.code==='ArrowRight')moveBy(1)
   else if(e.code==='Escape')document.body.classList.remove('clean')
  })
  document.onvisibilitychange=()=>{
@@ -453,16 +499,17 @@ async function boot(){
   }
   progress(0)
   try{
-   let video=await produce(w,track,{width,music,titles,progress,signal:ac.signal})
+   const short=$('shortFilm').checked
+   const video=await produce(w,short&&music?shortTrack():track,{width,music,titles,short,progress,signal:ac.signal})
    if(downloadUrl)URL.revokeObjectURL(downloadUrl)
    downloadUrl=URL.createObjectURL(video)
-   $('save').href=downloadUrl;$('save').download='濂溪区第一中学·学府校区-'+width*9/16+'p.mp4'
+   $('save').href=downloadUrl;$('save').download='濂溪区第一中学·学府校区-'+(short?'学生视角-':'')+width*9/16+'p.mp4'
    $('share').hidden=true
    if(navigator.canShare&&navigator.share){
     shareFile=new File([video],$('save').download,{type:'video/mp4'})
     try{$('share').hidden=!navigator.canShare({files:[shareFile]})}catch{}
    }
-   $('stats').textContent=width+' × '+width*9/16+'　·　'+(video.size/1048576).toFixed(1)+' MB　·　'+(music?'含配乐':'静音')
+   $('stats').textContent=width+' × '+width*9/16+'　·　'+(video.size/1048576).toFixed(1)+' MB　·　'+time(short?shortDuration:duration)+'　·　'+(music?'含配乐':'静音')
    state('done')
   }catch(err){
    if(err.name!=='AbortError')$('warning').textContent='生成失败。'+err.message
@@ -475,6 +522,13 @@ async function boot(){
   const hash=location.hash.slice(1),egg=hash==='thinker'
   if(hash==='copyright'){showCredits();return}
   if($('copyright').open)$('copyright').close()
+  if(hash==='walk'){
+   returnTime=sec
+   jump(scenes.indexOf(walkStops[0]));walkMode(true);draw()
+   return
+  }
+  const hall=halls.findIndex(h=>h.slug===hash)
+  if(hall>=0){jump(scenes.findIndex(s=>s.dorm));focusDetail(hall);draw();return}
   const i=scenes.findIndex(s=>s.slug===(egg?'culture':hash==='garden'?'pavilion':hash))
   if(i>=0){
    jump(i)
@@ -493,9 +547,9 @@ async function boot(){
  if(new URLSearchParams(location.search).has('inspect')){window.show=(t,p)=>w.render(t,p||poseAt(t));window.testAudio=music;window.pose=()=>pose.slice();window.tour={scenes,cuts,poseAt,duration}
   window.walkCheck=()=>walkStops.map(s=>{
    let min=Infinity,closest,frames=0
-   for(let n=s.start*30;n<endOf(s)*30;n++){
+   for(let n=Math.round(s.start*30);n<Math.round(endOf(s)*30);n++){
     const t=n/30,[x,,z]=poseAt(t)
-    w.students(t-30);frames++
+    w.students(w.studentTime(t));frames++
     for(const pt of w.students.centres){
      const dist=Math.hypot(x-pt.x,z-pt.z)
      if(dist<min){min=dist;closest=t}
