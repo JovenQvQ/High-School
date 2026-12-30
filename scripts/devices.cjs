@@ -33,7 +33,8 @@ async function run(){
   await p.waitForFunction(()=>window.ready,null,{timeout:35000})
   console.log(profile,b.version(),Date.now()-started,'ms',await p.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio,typeof VideoEncoder,matchMedia('(pointer:coarse)').matches]))
   await shot('home')
-  assert.equal(await p.locator('#stops button').count(),17)
+  assert.equal(await p.locator('#stops button').count(),19)
+  assert((await p.locator('#stops button').first().boundingBox()).height>=44,'thumbnail touch target')
   const inView=async s=>{
    const rect=await p.locator(s).boundingBox()
    assert(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=p.viewportSize().width+1&&rect.y+rect.height<=p.viewportSize().height+1,s+' '+JSON.stringify(rect))
@@ -134,6 +135,35 @@ async function run(){
    assert.equal(await p.innerText('#now'),'00:59')
    console.log('All four walking shots OK')
   }
+  const detail='#buildings button:first-child'
+  await hit('#directory');await hit('#list button:has-text("文化广场")')
+  assert.equal(await title(),'文化广场');await shot('culture')
+  const [bx,by]=await p.evaluate(()=>{
+   const [x,y]=window.project(340,2.34,167.55),c=document.querySelector('#campus')
+   return [x*innerWidth/c.width,y*innerHeight/c.height]
+  })
+  if(mobile)await p.touchscreen.tap(bx,by)
+  else await p.mouse.click(bx,by)
+  await shot('thinker')
+  assert.equal(await title(),'思考者')
+  await inView(detail)
+  await hit('#zoomIn');await p.waitForTimeout(120);assert(await distance()<3)
+  await hit(detail);assert.equal(await title(),'文化广场')
+  await hit(detail);assert.equal(await title(),'思考者')
+  await hit('#north');assert.equal(await title(),'文化广场')
+  for(const [name,file] of [['林间木亭','pavilion'],['篮球场','basketball'],['乒乓球场','pingpong']]){
+   await hit('#directory');await hit('#list button:has-text("'+name+'")')
+   assert.equal(await title(),name)
+   await shot(file)
+   if(file==='basketball'){
+    await hit('#buildings button:nth-child(2)');await shot('north-court')
+    await hit('#buildings button:nth-child(2)')
+   }
+   await hit(detail);assert.equal(await p.getAttribute(detail,'aria-pressed'),'true')
+   await shot(file+'-close')
+   await hit(detail);assert.equal(await p.getAttribute(detail,'aria-pressed'),'false')
+  }
+  console.log('Sculpture tap and courts OK')
   const deepLink=new URL(address)
   deepLink.searchParams.delete('inspect')
   deepLink.hash='plaza'
@@ -148,6 +178,11 @@ async function run(){
   deepLink.hash='pond';await p.goto(deepLink.href)
   await p.waitForSelector('#buildings button:nth-child(4)[aria-pressed=true]')
   await shot('motto')
+  for(const [place,name] of [['pavilion','林间木亭'],['garden','林间木亭'],['pingpong','乒乓球场'],['culture','文化广场'],['thinker','思考者']]){
+   deepLink.hash=place;await p.goto(deepLink.href)
+   await p.waitForFunction(s=>document.getElementById('title').textContent===s,name)
+   if(place==='garden')await p.waitForSelector('#buildings button[aria-pressed=true]')
+  }
   assert.deepEqual(errors,[])
   console.log(profile,'PASS')
  }finally{await b.close()}

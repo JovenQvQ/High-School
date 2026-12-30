@@ -178,7 +178,8 @@ aside{display:flex;right:18px;top:77px}.tools{display:flex}.tools button{height:
 @media(max-width:720px),(max-height:520px){
  #directory{height:36px;width:36px;padding:0}#directory b{display:none}
  #stops{margin:0;padding:7px 19px;gap:13px;scroll-padding:19px}
- .stop{flex:0 0 109px;aspect-ratio:1.55}
+ /* WebKit can collapse a flex item's aspect ratio to the label height. */
+ .stop{flex:0 0 109px;height:clamp(44px,12vh,70px);aspect-ratio:1.55}
  #buildings{gap:6px;margin-top:7px}#buildings button{font-size:12px;padding:6px 11px}
  #story{max-width:86vw;text-wrap:balance}
  #story:after{font-size:16px;padding-left:4px}

@@ -1,5 +1,5 @@
 import {ArrayBufferTarget,StreamTarget,Muxer} from 'mp4-muxer'
-import {scenes,poseAt,indexAt,duration,cuts,blendAt,outro as finale} from './tour.js'
+import {scenes,poseAt,indexAt,duration,endOf,cuts,blendAt,outro as finale} from './tour.js'
 import {canvas} from './kit.js'
 const clamp=t=>Math.min(1,Math.max(0,t))
 const smooth=x=>{let t=clamp(x);return t*t*(3-2*t)}
@@ -15,6 +15,7 @@ export function captions(c,t){
  const local=t-start
  // Leave the approach to the doorway unobstructed for the last few steps.
  if(s.walk)end=Math.min(end,start+4.9)
+ if(s.memory)end=endOf(s)
  if(s.monument)end=Math.min(end,start+5.15)
  let fade=smooth(local/.65)*smooth((end-t)/.59)
  c.save()
@@ -25,8 +26,8 @@ export function captions(c,t){
  const top=i===0?462:i===1?462+108*rise:570
  const shade=c.createLinearGradient(0,top,0,1080)
  shade.addColorStop(0,'rgba(4,21,36,0)');shade.addColorStop(1,'rgba(5,19,34,'+(.67+(outro ? .11*rise : 0))+')')
- if(scenes[i-1]?.walk||scenes[i-1]?.monument)c.globalAlpha=rise
- if(s.walk||s.monument)c.globalAlpha*=smooth((end+.23-t)/.88)
+ if(scenes[i-1]?.walk||scenes[i-1]?.monument||scenes[i-1]?.memory)c.globalAlpha=rise
+ if(s.walk||s.monument||s.memory)c.globalAlpha*=smooth((end+.23-t)/.88)
  c.fillStyle=shade;c.fillRect(0,460,1920,620)
  c.globalAlpha=fade
  c.shadowColor='#09152877';c.shadowBlur=12;c.shadowOffsetY=3
@@ -47,7 +48,7 @@ export function captions(c,t){
   if(s.walk)text(c,'学生视角',260,840,25,font,2,'#fff4da')
   if(s.name==='学生公寓')text(c,'男生宿舍  ·  女生宿舍',260,840,25,font,2,'#fff4da')
   if(s.name==='三味堂')text(c,'学生食堂  ·  校友记忆',260,840,25,font,2,'#fff4da')
-  if(s.name==='乒乓球场')text(c,'场地示意',260,840,25,font,2,'#fff4da')
+  if(s.name==='乒乓球场')text(c,'看台背后  ·  数量示意',260,840,25,font,2,'#fff4da')
   text(c,s.name,111,929,86,'LXBrush',4)
   text(c,s.caption,118,1000,35,font,2.5)
  }

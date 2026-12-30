@@ -2,11 +2,11 @@
 
 从学府路的校名石墙走进去，跟着背书包的同学穿过弘毅广场，再拐进至真楼前的连廊。
 
-**[在线漫游](https://jovenqvq.github.io/High-School/)**　·　[近看广场雕像](https://jovenqvq.github.io/High-School/#plaza)　·　**[下载离线网页](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-offline.html)**　·　[1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-1080p.mp4)　·　[720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
+**[在线漫游](https://jovenqvq.github.io/High-School/)**　·　[近看广场雕像](https://jovenqvq.github.io/High-School/#plaza)　·　**[下载离线网页](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-offline.html)**　·　[1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-1080p.mp4)　·　[720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
 
 ![学府校区的三维导览首页](docs/campus.jpg)
 
-这是以江西省九江市濂溪区第一中学学府校区为原型的个人三维作品。全片 **2 分钟**，包括 **17 站**、四段第一人称步行和夕阳下的校园全景。模型、动画、音乐、环境声和 MP4 导出功能都在一个 HTML 文件里。
+这是以江西省九江市濂溪区第一中学学府校区为原型的个人三维作品。全片 **2 分钟**，包括 **19 站**、四段第一人称步行和夕阳下的校园全景。模型、动画、音乐、环境声和 MP4 导出功能都在一个 HTML 文件里。
 
 ## 从学生视角出发
 
@@ -21,8 +21,8 @@
 | 00:27–00:45 | 弘毅广场、弘毅楼、初中部 | 西侧至真楼、至善楼、至美楼 |
 | 00:45–01:00 | **教学连廊、楼间庭院** | 从双排圆柱下走过，转进至真楼和至善楼之间 |
 | 01:00–01:07 | 高中部 | 东侧启智楼、明智楼、睿智楼 |
-| 01:07–01:25 | 学生公寓、三味堂、武韵馆 | 宿舍的拱廊、食堂的门厅和演出会场 |
-| 01:25–01:46 | 篮球场、乒乓球场、足球场 | 篮下运球、球台特写和中圈练习 |
+| 01:07–01:30 | 学生公寓、三味堂、文化广场、武韵馆、林间木亭 | 从食堂前的草坪看向武韵馆，再到竹林边的木亭 |
+| 01:30–01:46 | 篮球场、乒乓球场、足球场 | 看台背后的蓝色球场、乒乓球台和绿茵场上的中圈练习 |
 | 01:46–02:00 | 集体跑操与尾声 | 两队同学跑过直道，镜头在夕阳中升起 |
 
 [![从池边的校训到雕像、弘毅石和升旗台](docs/plaza.jpg)](https://jovenqvq.github.io/High-School/#plaza)
@@ -33,15 +33,24 @@
 
 用空格播放或暂停，用左右方向键换站。点「地点目录」或缩略图直达场景。进入初中部或高中部后，点楼名近看门牌。点标题下的文字可读地点介绍。
 
+## 从草坪到球场
+
+[![林间木亭的位置与近景、武韵馆前的文化广场、看台背后的球场](docs/east.jpg)](https://jovenqvq.github.io/High-School/#garden)
+
+- 在[林间木亭](https://jovenqvq.github.io/High-School/#pavilion)点「空中看位置」，就能看清[宿舍、木亭和篮球场之间的环形小路](https://jovenqvq.github.io/High-School/#garden)。再点一次回到亭前。
+- 到[文化广场](https://jovenqvq.github.io/High-School/#culture)看看追球的铜像。试着点一下中间的大球。
+- 在[篮球场](https://jovenqvq.github.io/High-School/#basketball)切换北侧球场和看台背后的小球场。到[乒乓球场](https://jovenqvq.github.io/High-School/#pingpong)点「近看球台」，找找球拍旁的白球。
+
 ## 生成视频
 
 点右上角「导出视频」或下载图标，选择分辨率、字幕和声音。触屏设备优先使用 720p，电脑优先使用 1080p。点「生成 MP4」后保持页面在前台，完成后点「保存到本地」。支持文件分享的浏览器还可点「分享视频」打开系统分享菜单。
 
-网页按预设的 17 站完整路线导出，临时转头、缩放和选站不会改变视频。自定义导出需要浏览器支持 WebCodecs 与 H.264 编码。设备不支持或性能不足时，联网点「下载成片」旁的 720p 或 1080p，即可获取带字幕和配乐的完整版。
+网页按预设的 19 站完整路线导出，临时转头、缩放和选站不会改变视频。自定义导出需要浏览器支持 WebCodecs 与 H.264 编码。设备不支持或性能不足时，联网点「下载成片」旁的 720p 或 1080p，即可获取带字幕和配乐的完整版。
 
 | 版本 | 网页 | 成片 |
 | --- | --- | --- |
-| v3.1 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-720p.mp4) |
+| v3.2 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-720p.mp4) |
+| v3.1 · 120 秒 | [弘毅广场版](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-offline.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-720p.mp4) |
 | v3 · 120 秒 | [学生视角初版](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-offline.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4) |
 | v2 · 90 秒 | [教学与运动版](archive/v2/) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) |
 | v1 · 60 秒 | [初版](archive/v1/) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v1-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v1-720p.mp4) |
@@ -52,7 +61,7 @@
 
 [校方照片及参考资料](docs/references.md)记录了楼名、庭院和道路的核对依据。布局参考 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的地图数据和 Esri 卫星影像。实景照片与卫星图只用作对照，未嵌入场景。建筑尺寸、步道和景观是艺术化还原，未经实地测绘。
 
-食堂名“三味堂”沿用校友回忆。公寓旧照中的两块楼牌疑为“志洁楼”“行芳楼”，楼名和男女生分配未能确认。乒乓球台的位置、数量及运动场队列为示意。
+食堂名“三味堂”沿用校友回忆。公寓旧照中的两块楼牌疑为“志洁楼”“行芳楼”，楼名和男女生分配未能确认。看台后的球场、木亭、文化广场参考校友提供的航拍截图和照片。球台数量、亭子落点和场地尺寸按画面估算。
 
 ## 本地开发
 
@@ -69,6 +78,7 @@ npm run render
 
 - `src/tour.js` 定义机位、文案、步行节奏与时间线。`src/app.js` 处理交互，`src/film.js` 负责字幕与视频封装。
 - `src/pond.js`、`src/monument.js` 和 `src/flagcourt.js` 分别构建池塘与校训墙、白色雕像和花坛、弘毅石和升旗台。
+- `src/pavilion.js` 构建木亭与竹林，`src/culture.js` 与 `src/memory.js` 构建文化广场的草坪、球形雕塑和人物。
 - `src/wings.js`、`src/ground.js`、`src/precinct.js` 分别处理教学楼与连廊、校园地面、道路和庭院。其他模型见 `src/`。
 - `assets/` 含原始配乐、环境声、混音、字体及第三方许可。配乐和环境声由 Sound 生成。更新混音时先执行 `npm run mix`，该步骤需要 FFmpeg，可通过 `FFMPEG` 指定路径。已有的 AAC 可直接打包。
 - `scripts/check.cjs` 检查交互、步行和跑道，截图与导出的影片保存在 `output/`。`scripts/devices.cjs` 使用桌面及触屏配置测试本地网页或线上地址。详见[复核记录](docs/verification.md)。

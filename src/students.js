@@ -189,7 +189,7 @@ function cast(){
   promenade(165,83,9.5,4.25,Math.PI/2,1.01,[[.09,3],[.39,2],[.72,3]]);
   const residential=people.length;
   promenade(297,40,23,1.45,0,1.13,[[.03,2],[.30,2],[.68,2]]);
-  promenade(340,173,24,1.24,Math.PI/2,1.21,[[.07,3],[.41,2],[.72,2]]);
+  promenade(340,178,24,1.24,Math.PI/2,1.21,[[.975,3],[.41,2],[.59,2]]);
   for(const p of people.slice(residential))p.floor=.009;
   // Foot traffic stays in the arcade and the central aisle of each court.
   // Offset the loops so classmates pass the camera without stepping into it.

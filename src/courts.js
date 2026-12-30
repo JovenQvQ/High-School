@@ -176,10 +176,10 @@ export function courts(k){
   edging(413,151.5,54,33)
   perimeter(413,151.5,54.36,33.46,3.05)
 
-  const blue=paintedHoops(31,17.6,'#477ca0','#53928c','#396e96')
-  for(let i=-2;i<=2;i++)court(400,265+i*17.6,31,17.6,blue)
-  edging(400,265,31,88)
-  perimeter(400,265,31.48,88.52,3.18)
+  const blue=paintedHoops(31,17.6,'#4f89b9','#4278ab','#27558a')
+  for(let i=0;i<3;i++)court(400,265+i*17.6,31,17.6,blue)
+  edging(400,282.6,31,52.8)
+  perimeter(400,282.6,31.48,53.24,3.18)
 
   const badminton=paint(18,13,c=>{
     c.fillStyle='#cc8265'

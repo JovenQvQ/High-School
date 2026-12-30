@@ -57,7 +57,7 @@ async function main(){
   await p.click('#zoomIn');await p.click('#zoomOut')
   await p.click('#north')
   await p.click('#directory');await shot('places')
-  assert.equal(await p.locator('#list button').count(),17)
+  assert.equal(await p.locator('#list button').count(),19)
   await p.click('#list button:has-text("初中部")')
   for(let i=0;i<2;i++){
    const names=[['至真楼','至善楼','至美楼'],['启智楼','明智楼','睿智楼']][i]
@@ -154,7 +154,7 @@ async function main(){
  }
  if(action==='preview'){
   await p.setViewportSize({width:1440,height:810});await p.waitForTimeout(90)
-  const times=JSON.parse(process.argv[3]||'[0,8,15,23,28,31,34,36,41,49,57,64,69,75,82,86,90,93,96,99,104,107,110,116]')
+  const times=JSON.parse(process.argv[3]||'[0,8,15,23,28,31,34,36,41,49,57,64,69,75,78,81,84,88,91,93,96,98,100,104,107,110,116]')
   for(const t of times){
    const jpg=await p.evaluate(t=>{window.show(...(typeof t=='number'?[t]:t));return document.querySelector('canvas').toDataURL('image/jpeg',.93).split(',')[1]},t)
    fs.writeFileSync(out+'/s'+(typeof t==='number'?t:t[0])+'.jpg',Buffer.from(jpg,'base64'))

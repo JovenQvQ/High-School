@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {canvas, map, pi, rng} from './kit.js'
+import {canvas, map, pi, rng, geo} from './kit.js'
 
 const brick=0xb8664c, clay=0xa95339, ivory=0xfffaeb, cream=0xe7d9be
 const granite=0xbeb7a9, slate=0x516477, steel=0x94a4ab, glass=0x34566c
@@ -68,6 +68,7 @@ export function venues(k){
   for(let i=-3;i<=3;i++){
    let u=i*step
    line(u,5.26,.26,.36,9.84,.51,ivory)
+   if(dir<0&&Math.abs(i)!==1)continue
    cyl(x+u,5.16,front,.48,8.82,0xfff0d0)
    for(const y of [1,9.31]){
     cyl(x+u,y,front,.65,.34,ivory)
@@ -76,12 +77,41 @@ export function venues(k){
    line(u,.72,3.58,1.36,.34,1.36,granite)
   }
   line(0,9.78,2.04,width+2.7,.58,5.06,ivory)
+  if(dir<0){
+   const points=[],idx=[]
+   for(let i=0;i<=48;i++){
+    const u=i/24-1
+    points.push(u*17.8,9.26+3.67*u*u,195.18,u*17.8,13.11,195.18)
+    if(i){const j=2*i;idx.push(j-2,j-1,j,j,j-1,j+1)}
+   }
+   put(geo(points,idx),ivory,340,0,0,1,1,1,0,0,0,new T.MeshLambertMaterial({side:T.DoubleSide}))
+   sign('武韵馆',340,11.54,195.128,7.36,2.16,'#b99145',false,null,pi)
+   sign('WU YUN GUAN',340,10.20,195.129,6.7,.627,'#a88442',false,null,pi)
+   line(0,10.97,.35,32.91,2.54,.68,clay)
+   line(0,14.74,1.18,12.3,3.61,2.51,ivory)
+   for(let j=0;j<5;j++)put(new T.TorusGeometry(.655,.076,7,36),[0x27799c,0xe1a02f,0x373b42,0x398254,0xbc4335][j],341.58-j*.79,15.326-j%2*.67,197.334,1,1,1)
+   for(const s of [-1,1]){
+    line(s*14.83,6.37,1.48,4.8,12.74,3.74,brick)
+    line(s*14.83,7.46,3.43,3.435,7.07,.173,ivory)
+    line(s*14.83,7.46,3.54,3.133,6.79,.102,0xc3b7a7)
+    for(let j=0;j<3;j++){
+     const xx=s*14.83+Math.sin(j*4.26)*.49,y=5.1+j*1.79
+     cyl(x+xx,y+.748,196.175,.183,.326,0xe4d9c4)
+     for(let d of [-1,1]){
+      box(x+xx+.27*d,y+.372,196.17,.8,.105,.114,cream,0,undefined,true,0,-.41*d)
+      box(x+xx+.195*d,y-.31,196.17,.122,.842,.13,cream,0,undefined,true,0,.52*d)
+     }
+     box(x+xx,y+.162,196.17,.342,.657,.13,cream,0,undefined,true,0,.21*s)
+    }
+   }
+  }else{
   line(0,11.14,1.98,width+1.92,2.21,4.23,clay)
   line(0,12.23,2.02,width+2.8,.37,4.98,cream)
   line(0,12.5,1.96,width+3.4,.22,5.45,ivory)
   line(0,12.71,1.93,width+3.16,.2,5.33,slate)
   // Raised gold lettering reads correctly from the two opposite approaches.
   sign(label,x,11.16,z+dir*4.16,label.length*2.4,2.12,'#ffe3a1',true,null,a)
+  }
   for(let i=0;i<5;i++)line(0,.165+.148*i,3.45-.215*i,width+3.8-i*.18,.23,7.57-i*.43,granite)
   for(let s of [-1,1]){
    line(s*(width*.5+1),5.03,1.63,1.42,9.81,3.35,brick)
@@ -109,7 +139,7 @@ export function venues(k){
  ring(10.69,.54,30.45,ivory)
  ring(11.03,.23,31.25,cream)
  arc(dome,12.21,2.21,31.13,slate)
- arc(semi,13.36,.19,23.14,0xb2bcc2)
+ arc(semi,13.36,.19,23.14,0xe7e7dd)
  const paneR=radius*Math.cos(angle/2)+.046
  for(let i=0;i<count;i++){
   const a=-pi/2+(i+.5)*angle, s=Math.sin(a), c=Math.cos(a)
@@ -125,7 +155,7 @@ export function venues(k){
   if(Math.abs(a)>.45)box(340+30.02*s,5.65,mid+30.02*c,.31,9.54,.28,cream,a)
  }
  box(340,11.34,102,60.66,.54,32.02,slate)
- box(340,12.39,103,46,1.87,30.22,0x909ba3)
+ box(340,12.39,103,46,1.87,30.22,0xe0e0d5)
  for(let j=0;j<12;j++)face(312.5+j*5,5.62,85.95,4.94,9.86,bay,pi)
  for(const s of [-1,1]){
   for(let j=0;j<5;j++)face(340+s*30.05,5.62,88.36+j*4.75,4.71,9.86,bay,s*pi/2)
@@ -173,7 +203,7 @@ export function venues(k){
   const length=dz/Math.cos(slope)
   const strip=(x,dy,w,h,color)=>box(x,y+dy,center+z,w,h,length+.026,color,0,undefined,true,slope)
   strip(340,-1.9,79.91,3.42,0x424e58)
-  strip(340,-.05,86,.51,0x899aa3)
+  strip(340,-.05,86,.51,0x609dce)
   for(let s of [-1,1]){
    strip(340+s*42.98,-.055,.33,.65,0xbcc7cc)
    strip(340+s*39.7,-.49,.81,.34,0xb8c5c6)
@@ -182,14 +212,14 @@ export function venues(k){
  // Standing seams across the span and knee braces below both projecting ends.
  for(let i=-8;i<=8;i++){
   const z=i*3.25, y=roof(z)
-  box(340,y+.23,center+z,85.96,.107,.125,0xbdc8ca)
+  box(340,y+.23,center+z,85.96,.107,.125,0x83b4d5)
   for(const s of [-1,1]){
    box(340+s*41.37,y-1.48,center+z,3.8,.32,.24,ivory,0,undefined,true,0,s*.598)
    box(340+s*40.21,y-1.49,center+z,.32,2.62,.28,steel)
   }
  }
- for(let i=-2;i<=2;i++){
-  const x=340+i*10
+ for(let i=-1;i<=1;i++){
+  const x=340+i*8.49
   box(x,21.03,center,8.42,.61,4.62,0x586b79)
   box(x,21.4,center,8.22,.16,4.44,0x7194aa)
   for(let j=-3;j<=3;j++)box(x+j*1.34,21.51,center,.12,.15,4.5,0xcdd4d2)

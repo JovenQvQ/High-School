@@ -51,7 +51,11 @@ async function boot(){
   document.querySelector('.help span').innerHTML=svg(touch||innerWidth<720?'touch':'mouse')
   const ratio=Math.min(devicePixelRatio,1.75,Math.sqrt((touch?1350000:3500000)/(innerWidth*innerHeight)))
   w.size(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio))
-  if(scenes[current]?.monument&&selectedDetail>=0)pose[6]=monumentView(selectedDetail)[6]
+  if(selectedDetail>=0){
+   const s=scenes[current]
+   if(s.monument)pose[6]=monumentView(selectedDetail)[6]
+   if(s.detail)pose=insertView(s,selectedDetail)
+  }
   dirty=true
  }
  w.size(432,238)
@@ -68,13 +72,13 @@ async function boot(){
    m.onclick=()=>jump(i);m.hidden=true;$('markers').append(m);markers.push({m,i})
   }
  }
- const directoryGroups=[[0,6,'校门与广场'],[6,10,'教学区'],[10,13,'校园生活'],[13,17,'体育运动']]
+ const directoryGroups=[[0,6,'校门与广场'],[6,10,'教学区'],[10,15,'校园生活'],[15,scenes.length,'体育运动']]
  for(const [lo,hi,name] of directoryGroups){
   let g=document.createElement('section')
   g.innerHTML='<h3>'+name+'</h3>'
   for(let i=lo;i<hi;i++){
    const b=document.createElement('button'),s=scenes[i]
-   b.innerHTML='<img alt="" src="'+stops[i].querySelector('img').src+'"><span>'+s.name+'<small>'+(['校园鸟瞰','学府路 99 号','学生视角 · 入校','学生视角 · 步道','升旗与晨会','学术报告厅','至真、至善、至美','学生视角 · 廊下','学生视角 · 庭院','启智、明智、睿智','男生与女生宿舍','学生食堂','演出与典礼','校内联赛','球台与球拍','绿茵场与看台','环形跑道'][i])+'</small></span>'
+   b.innerHTML='<img alt="" src="'+stops[i].querySelector('img').src+'"><span>'+s.name+'<small>'+(['校园鸟瞰','学府路 99 号','学生视角 · 入校','学生视角 · 步道','升旗与晨会','学术报告厅','至真、至善、至美','学生视角 · 廊下','学生视角 · 庭院','启智、明智、睿智','男生与女生宿舍','学生食堂','足球与铜像','演出与典礼','竹林与石板路','北侧与看台后方','看台后的球台','绿茵场与看台','环形跑道'][i])+'</small></span>'
    b.onclick=()=>{$('places').close();jump(i)}
    g.append(b)
   }
@@ -94,6 +98,25 @@ async function boot(){
   if(index===2)return [151.62,3.65,110.76,165,1.86,103,clamp(43+31*(1.35-w.camera.aspect),43,84)]
   return [162.9,3.58,171.18,165,3.52,160,lens]
  }
+ // The optional close-ups share the film's second shot at each stop.
+ function insertView(s,index){
+  if(index===1)return adapted(s.alternate[1])
+  const p=s.view||poseAt(endOf(s)+1)
+  if(!s.memory)return adapted(p)
+  // Leave space for the title and playback controls around the seated figure.
+  const ar=w.camera.aspect
+  p[3]+=clamp((ar-.72)*.36,0,.42)
+  p[4]=.63
+  p[6]=clamp(42+(1.38-ar)*23,42,69)
+  return p
+ }
+ function memoryLabel(active){
+  const s=scenes[current]
+  $('title').textContent=active?'思考者':s.name
+  $('story').textContent=active?'课间十分钟，她在想什么？':s.caption
+  $('buildings').firstChild.textContent=active?'返回文化广场':s.detail
+  document.body.classList.toggle('sculpture',active)
+ }
  function focusDetail(index){
   pause()
   if(index===selectedDetail){dissolve();restoreDetail();draw();return}
@@ -101,6 +124,9 @@ async function boot(){
   if(scenes[current].monument){
    document.body.classList.add('sculpture')
    pose=monumentView(index)
+  }else if(scenes[current].detail){
+   pose=insertView(scenes[current],index)
+   if(scenes[current].memory)memoryLabel(true)
   }else{
    const d=scenes[current].dept,[X,,Z]=schoolFront(d,index),sg=d?-1:1
    const offset=index===0?6:index===1?1:-5
@@ -110,6 +136,7 @@ async function boot(){
   all('#buildings button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
  }
  function restoreDetail(){
+  if(selectedDetail>=0&&scenes[current]?.memory)memoryLabel(false)
   selectedDetail=-1;custom=false;dirty=true
   document.body.classList.remove('sculpture')
   all('#buildings button').forEach(b=>b.setAttribute('aria-pressed','false'))
@@ -143,6 +170,8 @@ async function boot(){
    $('photoProof').hidden=s.name!=='学生公寓'
    $('note').hidden=!s.note;$('note').textContent=s.note||''
    const details=s.monument?plazaDetails:schoolNames[s.dept]||[]
+   if(s.detail)details.push([s.detail])
+   if(s.alternate)details.push(s.alternate)
    $('buildings').hidden=!details.length
    $('buildings').replaceChildren()
    details.forEach(([name],j)=>{
@@ -263,12 +292,20 @@ async function boot(){
   }
   if(playing)pause()
   const [x,y,z,X,Y,Z,f]=pose,dist=Math.hypot(x-X,y-Y,z-Z)
-  const yaw=Math.atan2(x-X,z-Z)-dx*.005
-  const pitch=clamp(Math.asin((y-Y)/dist)+dy*.004,-.1,1.415)
-  const minRadius=scenes[current].monument?(selectedDetail===2?7:selectedDetail===3?5:4):10
-  const radius=clamp(dist*scale,minRadius,560)
+  const s=scenes[current],insert=s.detail&&!s.view&&(selectedDetail>=0||sec>=endOf(s))
+  const portrait=insert&&s.memory
+  let yaw=Math.atan2(x-X,z-Z)-dx*.005
+  if(portrait)yaw=Math.PI+clamp(Math.atan2(-Math.sin(yaw),-Math.cos(yaw)),-1.23,1.23)
+  const pitch=clamp(Math.asin((y-Y)/dist)+dy*.004,-.1,portrait ? .72 : 1.415)
+  let minRadius=8
+  if(s.monument)minRadius=selectedDetail===2?7:selectedDetail===3?5:4
+  else if(insert)minRadius=2.1
+  else if(s.memory)minRadius=4
+  else if(s.view&&selectedDetail===0)minRadius=32
+  const radius=clamp(dist*scale,minRadius,portrait?8:560)
   const px=X+Math.sin(yaw)*Math.cos(pitch)*radius,pz=Z+Math.cos(yaw)*Math.cos(pitch)*radius
-  let py=Math.max(scenes[current].monument?1.25:2.6,Y+Math.sin(pitch)*radius)
+  const minHeight=portrait ? .55 : (s.monument||s.detail) ? 1.25 : 2.6
+  let py=Math.max(minHeight,Y+Math.sin(pitch)*radius)
   const inWing=(px>31&&px<122||px>208&&px<293)&&pz>78&&pz<192
   const inMain=px>94&&px<237&&pz>20&&pz<62
   const inDorm=px>304&&px<464&&pz>11&&pz<66
@@ -282,15 +319,38 @@ async function boot(){
   let [a,b]=touches.values()
   return a&&b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):0
  }
- el.onpointerdown=e=>{if(exporting)return;el.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY})}
+ let tap
+ el.onpointerdown=e=>{
+  if(exporting)return
+  tap=!touches.size&&scenes[current].memory&&selectedDetail<0?[e.clientX,e.clientY]:null
+  el.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ }
  el.onpointermove=e=>{
   let prev=touches.get(e.pointerId)
   if(!prev)return
+  if(tap){
+   if(Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<7)return
+   tap=null
+  }
   const d=delta(),x=e.clientX,y=e.clientY;touches.set(e.pointerId,{x,y})
   if(touches.size===1)orbit(x-prev.x,y-prev.y)
   else orbit(0,0,d/delta())
  }
- el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>touches.delete(e.pointerId)
+ el.onpointercancel=el.onlostpointercapture=e=>{touches.delete(e.pointerId);tap=null}
+ el.onpointerup=e=>{
+  touches.delete(e.pointerId)
+  if(!tap||exporting||!scenes[current].memory||selectedDetail>=0)return
+  tap=null
+  const rect=el.getBoundingClientRect(),cam=w.camera
+  // Use projected radii so the sculpture remains tappable after zooming.
+  for(const [y,z,r] of [[2.34,167.55,.88],[1.31,167.55,.68],[.77,166.35,.7]]){
+   P.set(340,y,z)
+   const radius=r*rect.height/(2*P.distanceTo(cam.position)*Math.tan(cam.fov*Math.PI/360))
+   P.project(cam)
+   const dx=e.clientX-rect.left-(1+P.x)*rect.width/2,dy=e.clientY-rect.top-(1-P.y)*rect.height/2
+   if(P.z<1&&Math.hypot(dx,dy)<=Math.max(24,radius)){focusDetail(0);draw();return}
+  }
+ }
  el.addEventListener('wheel',e=>{e.preventDefault();orbit(0,0,Math.exp(clamp(e.deltaY*.0018,-.3,.3)))},{passive:false})
  $('zoomIn').onclick=()=>orbit(0,0,.8);$('zoomOut').onclick=()=>orbit(0,0,1.25)
  $('pins').onclick=()=>{
@@ -393,14 +453,21 @@ async function boot(){
   }finally{exporting=false;resize();draw()}
  }
  draw()
- function openPlaza(){
+ function openPlace(){
   if(exporting)return
+  const hash=location.hash.slice(1),egg=hash==='thinker'
+  const i=scenes.findIndex(s=>s.slug===(egg?'culture':hash==='garden'?'pavilion':hash))
+  if(i>=0){
+   jump(i)
+   if(egg||hash==='garden'){focusDetail(0);draw()}
+   return
+  }
   const which=plazaDetails.findIndex(([,hash])=>location.hash==='#'+hash)
   if(which<0)return
   jump(scenes.findIndex(s=>s.monument));focusDetail(which);draw()
  }
- openPlaza()
- window.addEventListener('hashchange',openPlaza)
+ openPlace()
+ window.addEventListener('hashchange',openPlace)
  requestAnimationFrame(tick)
  $('boot').style.opacity=0;$('boot').style.pointerEvents='none';setTimeout(()=>$('boot').hidden=true,480)
  window.ready=true

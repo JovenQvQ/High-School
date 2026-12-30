@@ -1,3 +1,5 @@
+import {cultureCourt} from './culture.js'
+import {pavilion} from './pavilion.js'
 import * as T from 'three'
 import {canvas,map,pi,tau,rng,geo} from './kit.js'
 
@@ -46,15 +48,15 @@ export function sitePlan(k,resolution){
   [[131,71],[131,201]],[[199,71],[199,201]],
   [[199,72],[299,72],[299,196],[289,202],[205,202],[199,197]],
   [[228,184],[294,184]],[[16,34],[80,34]],
-  [[297,6],[297,77]],[[297,77],[378,77],[378,174]],[[299,173],[378,173],[416,177],[416,210],[412,215],[383,215]],
+  [[297,6],[297,77]],[[297,77],[378,77],[378,174]],[[299,173],[309,173],[317,178],[363,178],[378,173],[416,177],[416,210],[412,215],[383,215]],
   [[297,200],[297,254],[302,262],[377,262],[381,256],[381,180]],
   [[380,211],[380,312],[399,316],[415,316],[418,311]],
   [[398,211],[418,211],[418,310]],
   [[385,7],[385,77]],[[378,40],[297,40]],[[461,40],[385,40]],
-  [[378,124],[517,124],[530,136],[536,206]],
+  [[450,124],[517,124],[530,136],[536,206]],
   [[383,175],[470,175],[504,175],[534,189]],
   [[417,209],[432,209]],[[416,316],[431,316]],
-  [[450,126],[450,97],[460,80]]
+  [[456,123],[459,110]]
  ]
  for(const w of [7,5.65])for(const points of paths)line(points,w,w>6?'#e3d9bf':'#858b8a')
  // Residence paths connect up to the main walk and meander by the trees.
@@ -72,20 +74,28 @@ export function sitePlan(k,resolution){
   rect(165+s*87,181,72,6,'#ded9c7')
  }
  // Paths from the library axis to the dining hall, gymnasium and residences.
- rect(340,154,68,28,'#e3dac5');rect(340,188,65,23,'#e2d8c7')
+ rect(340,156.5,68,33,'#e3dac5');rect(340,189.8,65,19.4,'#e2d8c7')
  rect(340,192,79,7,'#d8cbb8')
  rect(340,255,62,7,'#d1c8b6')
  for(let x of [340,424])rect(x,67.7,74,5,'#d8cdb7')
  for(let x of [311,369])rect(x,129,6,55,'#dfd3bf')
  for(let x of [341,428])for(let z of [31,49])rect(x,z,67,5,'#e4d8bf')
  for(let z of [108,146,180])for(let i=0;i<6;i++)rect(296.5+i,z,.55,4,'#e9e3cd')
- for(let x of [307,340,373])for(let i=0;i<6;i++)rect(x,170.6+i,4,.56,'#e9e5d4')
+ for(let x of [307,340,373])for(let i=0;i<6;i++)rect(x,(x===340?175.6:170.6)+i,4,.56,'#e9e5d4')
  for(let i=0;i<15;i++)rect(75+i,72,.46,4.8,'#e6e3cb')
- rect(416,105,58,30,'#d3cbb4')
- for(let j=0;j<3;j++){
-  c.beginPath();c.moveTo(385,82+18*j);c.bezierCurveTo(402,99+20*j,455,70+25*j,485,89+17*j)
-  c.strokeStyle='#d7ceb2';c.lineWidth=2.45;c.stroke()
+ // The garden between the residences and courts has two paths around a lawn.
+ c.beginPath();c.ellipse(458,108,11.8,10.7,.36,0,tau);c.fillStyle='#ddcfb6';c.fill()
+ for(const w of [2.37,1.92]){
+  c.lineWidth=w;c.strokeStyle=w>2?'#c2b99d':'#f4ead1'
+  c.beginPath();c.moveTo(378,107);c.quadraticCurveTo(389,109,396,108)
+  c.bezierCurveTo(407,116,416,119,428,118);c.quadraticCurveTo(436,117,445,111)
+  c.lineTo(456,108);c.stroke()
+  c.beginPath();c.moveTo(396,108);c.quadraticCurveTo(407,107,416,103)
+  c.bezierCurveTo(430,97,437,102,445,111);c.stroke()
+  c.beginPath();c.moveTo(425,118);c.quadraticCurveTo(432,121,433,135);c.stroke()
+  c.beginPath();c.moveTo(445,111);c.bezierCurveTo(456,107,439,91,451,76);c.stroke()
  }
+ rect(400,266,33,89,'#96b4a1')
  const sprinkles=canvas(256,256),pix=sprinkles.createImageData(256,256)
  for(let i=0;i<pix.data.length;i+=4){
   const v=random()<.49?255:0;pix.data.set([v,v,v,random()*15],i)
@@ -201,11 +211,11 @@ export function landscape(k,tree,bush,paving){
  }
  // Flower beds on the south side of the dining hall, open sightline to the stage entrance.
  for(let s of [-1,1]){
-  garden(340+s*15.6,163,16.8,8.4);flowerWall(340+s*15.6,166.4,15.5)
-  for(let j of [11,20])tree(340+s*j,162,4.1+random(),0)
+  garden(340+s*19,167,9.3,12);flowerWall(340+s*19,172.6,8.8)
+  for(let j of [16.4,21.5])tree(340+s*j,164,4.1+random(),0)
   garden(340+s*25,184,6.5,12)
   for(let z of [181,187])tree(340+s*25,z,7.4,0)
-  for(let z of [160,188])for(let j=0;j<4;j++){
+  for(let z of [159.9,189])for(let j=0;j<4;j++){
    const x=340+s*(4.1+j*2.25)
    cyl(x,.115,z,.435,.215,stone);orb(x,.52,z,.395,.395,.395,0xd8cdbb)
   }
@@ -231,7 +241,7 @@ export function landscape(k,tree,bush,paving){
  for(let j=0;j<=3;j++)tree(274+3*j,36+Math.sin(j)*3,4.1+random()*2,0)
  // Shade and seating around the athletic complex.
  for(let i=0;i<14;i++){
-  tree(385+9.5*i,128,5.5+random()*2,1)
+  if(i!==5)tree(385+9.5*i,128,5.5+random()*2,1)
   if(i>6)tree(385+9.5*i,170.6,4.4+random()*1.7,1)
  }
  for(let i=0;i<=12;i++){
@@ -245,12 +255,22 @@ export function landscape(k,tree,bush,paving){
  for(let i=0;i<8;i++){
   const z=85+random()*6
   tree(386+14*i,z,7+random()*6,1)
-  if(i<4)tree(457+12*i,107+random()*8,6+random()*4,1)
+  if(i<3)tree(479+9*i,107+random()*8,6+random()*4,1)
  }
  for(let i=0;i<16;i++)if(i!==8)tree(305+10*i,70.7,6.4+random()*3.5,2)
  for(let s of [-1,1])for(let x of [345,427])for(let z of [34,46]){
   garden(x+s*14.5,z,15.5,4.8)
   tree(x+s*14.5,z,6.6,0)
+ }
+ // Shade beside the blue courts, with clear paths behind the stand.
+ for(let j=0;j<10;j++){
+  tree(384,234+j*7.8,5.46+random()*1.76,2)
+  tree(417.5,237+j*7.8,5.66+random()*2,2)
+ }
+ for(let j=0;j<9;j++){
+  tree(301+j*8.4,270,8+random()*2,0)
+  if(j===0||j===8)tree(303+j*9,187,6.4+random()*2,0)
+  if(j<4)tree(390+j*6.22,187,6.8+random()*2,0)
  }
  // Two rows of outdoor table-tennis tables with enamel tops and mesh nets.
  const paint=canvas(512,1024)
@@ -264,9 +284,12 @@ export function landscape(k,tree,bush,paving){
  cloth.fillStyle='#ffffff';cloth.fillRect(0,0,512,5)
  const mesh=new T.MeshLambertMaterial({map:map(cloth),transparent:true,depthWrite:false,side:T.DoubleSide})
  const rubber=new T.CylinderGeometry(1,1,1,22)
- slab(416,.054,105,49,24,paving(5,3),0xcbbda5)
- for(let row=0;row<2;row++)for(let i=0;i<7;i++){
-  const x=398+6*i,z=100+10*row
+ cultureCourt(k)
+ pavilion(k,tree,bush)
+ // The table zone and the smaller blue courts are on the west side of the stand.
+ slab(400,.054,240,28,17.5,paving(6,4),0x78af9d)
+ for(let row=0;row<2;row++)for(let i=0;i<4;i++){
+  const x=391+6*i,z=236+8*row
   slab(x,.825,z,1.525,2.74,ping);box(x,.763,z,1.526,.114,2.742,0x184363);ao(x,z,3.2,5,.07)
   face(x,.905,z,1.83,.153,mesh)
   for(let side of [-1,1]){
@@ -277,7 +300,7 @@ export function landscape(k,tree,bush,paving){
    box(x,.67,z+side*.79,1.29,.1,.123,0x346358)
    for(let j of [-1,1])box(x+j*.41,.422,z+.79*side,.105,.612,.115,0x347361,0,undefined,true,0,-j*.45)
   }
-  if(i===3&&row===1){
+  if(i===2&&row===1){
    for(const side of [-1,1]){
     put(rubber,side===1?0xce382b:0x28343e,x+.27*side,.842,z+side*.91,.079,.014,.091,0)
     box(x+.27*side,.842,z+1.045*side,.031,.02,.124,0xd39f64)
@@ -285,12 +308,16 @@ export function landscape(k,tree,bush,paving){
    orb(x+.08,.846,z+.78,.02,.02,.02,0xffe3ac)
   }
  }
- for(let s of [-1,1])for(let i=0;i<6;i++){
-  const x=396+8.1*i,z=105+s*12.66
-  tree(x,z,5+random()*2,2)
-  if(i<5){
-   box(x+4,.55,z,2.8,.12,.51,0xab6941)
-   for(let j of [-1,1])box(x+4+j,.265,z,.18,.54,.44,rail)
+ for(let s of [-1,1]){
+  for(let i=0;i<7;i++){
+   const x=400+s*16.43,z=231+i*12.7
+   tree(x,z,5.5+random()*1.8,2)
+   if(i>1)continue
+   const seat=400+s*13.28
+   for(let j=0;j<4;j++)box(seat+.138*j*s,.503,z+4,.13,.08,3.22,0x996344)
+   for(let j of [-1,1])box(seat+s*.21,.254,z+4+j*1.27,.47,.49,.16,rail)
   }
+  garden(400+s*10.62,224.8,8.4,5.8)
+  for(let j=0;j<3;j++)bush(400+s*(8+j*2.38),224.66,1.53,1.04,1.69)
  }
 }
