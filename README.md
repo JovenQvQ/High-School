@@ -1,8 +1,10 @@
 # 濂溪区第一中学 · 学府校区
 
+**策划与制作　[JovenQvQ](https://github.com/JovenQvQ)**　·　[关于作品与版权](https://jovenqvq.github.io/High-School/#copyright)
+
 从学府路的校名石墙走进去，跟着背书包的同学穿过弘毅广场，再拐进至真楼前的连廊。
 
-**[在线漫游](https://jovenqvq.github.io/High-School/)**　·　[近看广场雕像](https://jovenqvq.github.io/High-School/#plaza)　·　**[下载离线网页](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-offline.html)**　·　[1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-1080p.mp4)　·　[720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
+**[在线漫游](https://jovenqvq.github.io/High-School/)**　·　[近看广场雕像](https://jovenqvq.github.io/High-School/#plaza)　·　**[下载离线网页](https://github.com/JovenQvQ/High-School/releases/download/v3.3.0/xuefu-v3.3-offline.html)**　·　[1080p 成片](https://github.com/JovenQvQ/High-School/releases/download/v3.3.0/xuefu-v3.3-1080p.mp4)　·　[720p 分享版](https://github.com/JovenQvQ/High-School/releases/download/v3.3.0/xuefu-v3.3-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
 
 ![学府校区的三维导览首页](docs/campus.jpg)
 
@@ -47,9 +49,12 @@
 
 网页按预设的 19 站完整路线导出，临时转头、缩放和选站不会改变视频。自定义导出需要浏览器支持 WebCodecs 与 H.264 编码。设备不支持或性能不足时，联网点「下载成片」旁的 720p 或 1080p，即可获取带字幕和配乐的完整版。
 
+从 v3.3 起，导出的 MP4 右下角带有半透明的 **JovenQvQ** 水印。关掉片名与漫游字幕，仍会保留水印、片尾署名、版权信息和地图来源。网页漫游画面本身不叠加水印。
+
 | 版本 | 网页 | 成片 |
 | --- | --- | --- |
-| v3.2 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-720p.mp4) |
+| v3.3 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.3.0/xuefu-v3.3-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.3.0/xuefu-v3.3-720p.mp4) |
+| v3.2 · 120 秒 | [林间木亭版](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-offline.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.2.0/xuefu-v3.2-720p.mp4) |
 | v3.1 · 120 秒 | [弘毅广场版](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-offline.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.1.0/xuefu-v3.1-720p.mp4) |
 | v3 · 120 秒 | [学生视角初版](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-offline.html) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4) |
 | v2 · 90 秒 | [教学与运动版](archive/v2/) | [1080p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) · [720p](https://github.com/JovenQvQ/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) |
@@ -62,6 +67,18 @@
 [校方照片及参考资料](docs/references.md)记录了楼名、庭院和道路的核对依据。布局参考 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的地图数据和 Esri 卫星影像。实景照片与卫星图只用作对照，未嵌入场景。建筑尺寸、步道和景观是艺术化还原，未经实地测绘。
 
 食堂名“三味堂”沿用校友回忆。公寓旧照中的两块楼牌疑为“志洁楼”“行芳楼”，楼名和男女生分配未能确认。看台后的球场、木亭、文化广场参考校友提供的航拍截图和照片。球台数量、亭子落点和场地尺寸按画面估算。
+
+## 关于作品与版权
+
+> 献给那些回不去，却从未忘记的日子。
+
+![夕阳下的学府校区与影片署名](docs/credits.jpg)
+
+© 2026 JovenQvQ · All Rights Reserved
+
+本片为个人纪念作品，非学校官方宣传片。制作过程使用 AI 辅助，配乐和环境声由 Sound 使用 AI 生成。欢迎分享原链接，或将网页和影片保存到个人设备上欣赏。除法律或适用许可另有规定外，转载、改编、重新发布或商用原创内容前，请先取得授权。第三方组件及数据遵循各自的许可。
+
+[完整版权声明](COPYRIGHT.md)　·　[联系作者](https://github.com/JovenQvQ/High-School/issues/new)　·　[资料来源](docs/references.md)
 
 ## 本地开发
 

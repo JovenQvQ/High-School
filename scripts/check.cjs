@@ -6,8 +6,50 @@ async function main(){
  try{
  const p=await b.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
  p.on('console',e=>console.log(e.text().slice(0,400)));p.on('pageerror',e=>console.error(e))
+ if(action==='movie'||action==='silent')await p.addInitScript(()=>{
+  const proto=CanvasRenderingContext2D.prototype
+  const {fillText,drawImage}=proto
+  const marked=new WeakSet()
+  window.authorCheck={frames:0,credits:0,wrongPosition:0}
+  proto.fillText=function(label,...args){
+   if(label==='JovenQvQ')marked.add(this.canvas)
+   if(label==='Created by JovenQvQ')window.authorCheck.credits++
+   return fillText.call(this,label,...args)
+  }
+  proto.drawImage=function(source,...args){
+   if(marked.has(source)){
+    const [x,y]=args,{width,height}=this.canvas
+    window.authorCheck.frames++
+    if(x<width*.8||y<height*.8||x+source.width>width||y+source.height>height)window.authorCheck.wrongPosition++
+   }
+   return drawImage.call(this,source,...args)
+  }
+ })
  await p.goto(url.pathToFileURL(path.resolve('index.html')).href+'?inspect')
  await p.waitForFunction(()=>window.ready,{},{timeout:16000})
+ if(action==='credits'||action==='verify'){
+   const assert=require('node:assert/strict')
+   assert.equal(await p.getAttribute('meta[name=author]','content'),'JovenQvQ')
+   await p.click('#creditLink')
+   assert.ok(await p.isVisible('#copyright'))
+   assert.match(await p.innerText('.copyrightLine'),/© 2026 JovenQvQ/)
+   await p.click('#licenses summary')
+   const notices=await p.innerText('#licenses pre')
+   for(const label of ['Three.js','mp4-muxer','SIL OPEN FONT LICENSE'])assert.ok(notices.includes(label))
+   await p.click('#copyright .close')
+   await p.click('#info');await p.click('#aboutWork')
+   await p.screenshot({path:out+'/rights.jpg',quality:94})
+   await p.keyboard.press('Escape')
+   assert.ok(await p.isVisible('#about'))
+   await p.click('#about .close')
+   const seek=t=>p.locator('#seek').evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},t)
+   await seek(113.9);assert.ok(await p.isHidden('#farewell'))
+   await seek(116);await p.waitForTimeout(1100)
+   assert.match(await p.innerText('#farewell'),/Created by JovenQvQ/)
+   await p.screenshot({path:out+'/ending.jpg',quality:94})
+   await seek(0);assert.ok(await p.isHidden('#farewell'))
+   console.log('网页署名、许可原文和片尾切换检查通过')
+ }
  if(action==='walk'||action==='verify'){
    const assert=require('node:assert/strict')
    const samples=await p.evaluate(()=>window.walkCheck())
@@ -72,7 +114,7 @@ async function main(){
   }
   assert.equal(await title(),'学生公寓')
   await p.click('#info');assert.ok(await p.isVisible('#photoProof'));assert.equal(await p.locator('#photoProof a').count(),2)
-  await p.click('summary');await shot('read')
+  await p.click('#about summary');await shot('read')
   await p.keyboard.press('Escape')
   await p.locator('#seek').evaluate(el=>{el.value=110;el.dispatchEvent(new Event('input'))})
   assert.equal(await title(),'集体跑操');await shot('field')
@@ -145,10 +187,16 @@ async function main(){
  if(action==='movie'||action==='silent'){
   const download=p.waitForEvent('download',{timeout:300000})
   await p.click('#export')
+  await p.waitForSelector('#render:enabled')
   if(action==='silent'){await p.click('label:has([value="1280"])');await p.uncheck('#score');await p.uncheck('#captions')}
+  require('node:assert/strict').equal(await p.inputValue('[name=size]:checked'),action==='silent'?'1280':'1920')
   await p.click('#render')
   await p.waitForSelector('#save[href]',{timeout:240000})
+  const check=await p.evaluate(()=>window.authorCheck)
+  console.log('右下角水印和片尾署名',check)
+  require('node:assert/strict').deepEqual(check,{frames:3600,credits:180,wrongPosition:0})
   console.log(await p.locator('#stats').innerText())
+  require('node:assert/strict').match(await p.innerText('#stats'),action==='silent'?/1280 × 720.*静音/:/1920 × 1080.*含配乐/)
   await p.click('#save')
   await (await download).saveAs(out+(action==='silent'?'/silent.mp4':'/tour.mp4'))
  }

@@ -3,15 +3,75 @@ import {scenes,poseAt,indexAt,duration,endOf,cuts,blendAt,outro as finale} from 
 import {canvas} from './kit.js'
 const clamp=t=>Math.min(1,Math.max(0,t))
 const smooth=x=>{let t=clamp(x);return t*t*(3-2*t)}
-const credits='3D 艺术还原    ·    地图数据 © OpenStreetMap contributors    ·    openstreetmap.org/copyright'
+export const dedication='献给那些回不去，却从未忘记的日子。'
+const creator='JovenQvQ'
+export const byline='Created by '+creator
+const rights='© 2026 '+creator+'  ·  All Rights Reserved'
+const mapCredit='地图数据 © OpenStreetMap contributors  ·  openstreetmap.org/copyright'
 const font='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
 function text(c,label,x,y,size,face=font,spacing=2,col='#fff',weight=500){
  c.font=weight+' '+size+'px '+face;c.fillStyle=col
  c.letterSpacing=spacing+'px';c.fillText(label,x,y);c.letterSpacing='0px'
 }
-export function captions(c,t){
- let i=indexAt(t),s=scenes[i],start=s.start,end=scenes[i+1]?.start||finale,outro=t>=finale
- if(outro)start=finale,end=duration
+// Render once at the export resolution. The mark is independent of subtitles
+// and belongs only to the encoded film, never the interactive WebGL canvas.
+function authorMark(width){
+ const scale=width/1920
+ const c=canvas(210*scale,60*scale)
+ c.scale(scale,scale)
+ c.textAlign='right'
+ c.font='600 30px Arial,sans-serif'
+ c.letterSpacing='1px'
+ c.shadowColor='rgba(3,17,31,.7)'
+ c.shadowBlur=4*scale
+ c.shadowOffsetY=1.5*scale
+ c.strokeStyle='rgba(3,17,31,.23)'
+ c.lineWidth=2
+ c.strokeText(creator,201,41)
+ c.shadowColor='transparent'
+ c.fillStyle='rgba(255,255,255,.54)'
+ c.fillText(creator,201,41)
+ return context=>context.drawImage(c.canvas,1650*scale,966*scale)
+}
+// Credits are part of the closing shot even in an export without tour labels.
+// The encoder fades the entire picture to black at the end.
+function closingShot(c,local,titles){
+ c.save()
+ c.scale(c.canvas.width/1920,c.canvas.height/1080)
+ c.textAlign='center'
+ const shade=c.createLinearGradient(0,340,0,1080)
+ shade.addColorStop(0,'rgba(6,22,38,0)')
+ shade.addColorStop(.43,'rgba(6,22,38,.49)')
+ shade.addColorStop(1,'rgba(3,16,31,.91)')
+ c.globalAlpha=titles ? .73+.27*smooth(local/.55) : smooth(local/.55)
+ c.fillStyle=shade
+ c.fillRect(0,340,1920,740)
+ c.shadowColor='#041628a0';c.shadowBlur=9;c.shadowOffsetY=3
+ if(titles){
+  const enter=smooth((local-.16)/.85)
+  c.globalAlpha=enter
+  text(c,dedication,960,653+16*(1-enter),76,'LXBrush',3,'#fff9ec')
+  c.globalAlpha=smooth((local-.4)/.78)
+  text(c,'濂溪区第一中学  ·  学府校区',960,727,31,font,6)
+ }
+ const rise=smooth((local-.78)/.78)
+ c.globalAlpha=rise
+ const y=835+10*(1-rise)
+ text(c,byline,960,y,47,'Georgia,"Times New Roman",serif',1.6,'#ffe2aa',400)
+ const half=c.measureText(byline).width/2+48
+ c.fillStyle='#f5d395'
+ for(const side of [-1,1])c.fillRect(960+side*half,y-15,side*74*rise,2)
+ c.globalAlpha=smooth((local-1.04)/.66)
+ text(c,rights,960,896,25,font,1,'#fff9ed',400)
+ c.globalAlpha=smooth((local-.54)/.65)
+ text(c,'个人纪念作品  ·  AI 辅助创作     /     '+mapCredit,960,1006,23,font,.6,'#e0ebef',400)
+ c.restore()
+}
+export function captions(c,t,titles=true){
+ if(t>=finale)return closingShot(c,t-finale,titles)
+ if(!titles)return
+ const i=indexAt(t),s=scenes[i],start=s.start
+ let end=scenes[i+1]?.start||finale
  const local=t-start
  // Leave the approach to the doorway unobstructed for the last few steps.
  if(s.walk)end=Math.min(end,start+4.9)
@@ -25,19 +85,14 @@ export function captions(c,t){
  const rise=smooth(local/.45)
  const top=i===0?462:i===1?462+108*rise:570
  const shade=c.createLinearGradient(0,top,0,1080)
- shade.addColorStop(0,'rgba(4,21,36,0)');shade.addColorStop(1,'rgba(5,19,34,'+(.67+(outro ? .11*rise : 0))+')')
+ shade.addColorStop(0,'rgba(4,21,36,0)');shade.addColorStop(1,'rgba(5,19,34,.67)')
  if(scenes[i-1]?.walk||scenes[i-1]?.monument||scenes[i-1]?.memory)c.globalAlpha=rise
  if(s.walk||s.monument||s.memory)c.globalAlpha*=smooth((end+.23-t)/.88)
  c.fillStyle=shade;c.fillRect(0,460,1920,620)
  c.globalAlpha=fade
  c.shadowColor='#09152877';c.shadowBlur=12;c.shadowOffsetY=3
  c.translate(0,18*(1-smooth(local/1.45)))
- if(outro){
-  c.textAlign='center'
-  text(c,'责立自我，任当天下',960,842,94,'LXBrush',7)
-  text(c,'九江市濂溪区第一中学  ·  学府校区',960,916,31,font,7)
-  text(c,credits,960,1033,18,font,1,'#e5e8eb',400)
- }else if(i===0){
+ if(i===0){
   text(c,'江西  ·  九江     /     学府校区',120,746,32,font,4,'#fff2d7')
   text(c,'濂溪区第一中学',109,901,137,'LXBrush',4)
   text(c,'校史始于 1961 年     ·     2013 年迁入南山公园片区',122,988,32,font,3)
@@ -117,6 +172,7 @@ export async function produce(world,audio,{width=1920,music=true,titles=true,pro
   try{mux.addVideoChunk(chunk,meta);encoded++}catch(e){failed=e}
  },error:e=>failed=e})
  const c=canvas(width,height),prev=canvas(width,height),src=world.renderer.domElement
+ const stamp=authorMark(width)
  let prevTime=-1
  try{
   enc.configure(cfg)
@@ -136,10 +192,8 @@ export async function produce(world,audio,{width=1920,music=true,titles=true,pro
    if(cut&&t-cut<blend){
     c.globalAlpha=1-smooth((t-cut+1/fps)/blend);c.drawImage(prev.canvas,0,0);c.globalAlpha=1
    }
-   if(titles)captions(c,t)
-   else if(t>=finale+.45){
-    c.save();c.scale(width/1920,height/1080);c.textAlign='center';c.shadowColor='black';c.shadowBlur=4;text(c,credits,960,1048,20);c.restore()
-   }
+   captions(c,t,titles)
+   stamp(c)
    if(t<.56||t>duration-1.15){
     c.fillStyle='rgba(9,21,32,'+(1-smooth(Math.min(t/.56,(duration-t)/1.15)))+')';c.fillRect(0,0,width,height)
    }

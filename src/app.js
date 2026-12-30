@@ -2,7 +2,7 @@ import {Vector3, MathUtils} from 'three'
 import {createWorld} from './world.js'
 import {schoolNames,schoolFront} from './wings.js'
 import {duration,scenes,poseAt,indexAt,cuts,outro,walkStops,endOf,blendAt} from './tour.js'
-import {produce,soundtrack,encoderFor} from './film.js'
+import {produce,soundtrack,encoderFor,dedication,byline} from './film.js'
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
 const icons={
  walk:'<circle cx="13" cy="4" r="2"/><path d="m5 12 2-3 4.5-2 3 4 4 1M12 8l-2 6 4 2.5L16 22m-6-8-2 5-4 2"/>',
@@ -28,7 +28,10 @@ const icons={
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n]+'</svg>'
 function icon(id,name,label){let b=$(id);b.innerHTML=svg(name);b.title=label;b.setAttribute('aria-label',label)}
 all('[data-icon]').forEach(b=>b.innerHTML=svg(b.dataset.icon))
-all('#refs a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+all('#refs a,#copyright a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+$('farewell').firstElementChild.textContent=dedication
+$('farewell').lastElementChild.textContent=byline
+$('copyright').querySelector('.memoryLine').textContent=dedication
 const el=$('campus'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const pad=n=>String(Math.floor(n)).padStart(2,'0'),time=t=>pad(t/60)+':'+pad(t%60)
 const {clamp,lerp}=MathUtils
@@ -166,6 +169,8 @@ async function boot(){
    updateHint()
    document.body.classList.toggle('inside',i>0&&!isEnd)
    $('title').textContent=i===0||isEnd?'濂溪区第一中学':s.name
+   $('farewell').hidden=!isEnd
+   $('where').hidden=isEnd
    $('story').textContent=s.caption
    $('photoProof').hidden=s.name!=='学生公寓'
    $('note').hidden=!s.note;$('note').textContent=s.note||''
@@ -179,8 +184,8 @@ async function boot(){
     b.onclick=()=>focusDetail(j);$('buildings').append(b)
    })
    all('#list button').forEach((b,j)=>b.setAttribute('aria-current',String(i===j)))
-   $('detailTitle').textContent=s.name
-   $('detail').textContent=i===0?'穿过校门，沿弘毅广场向北是弘毅楼，两侧分布着教学楼。田径场位于校园东南侧。':s.story
+   $('detailTitle').textContent=isEnd?'学府校区':s.name
+   $('detail').textContent=i===0||isEnd?'穿过校门，沿弘毅广场向北是弘毅楼，两侧分布着教学楼。田径场位于校园东南侧。':s.story
    stops.forEach((btn,j)=>btn.setAttribute('aria-current',String(j===i)))
    const strip=$('stops')
    strip.scrollTo({left:stops[i].offsetLeft+stops[i].offsetWidth/2-strip.clientWidth/2,behavior:reduce?'instant':'smooth'})
@@ -216,6 +221,7 @@ async function boot(){
  }
  function playback(){
   const end=sec>=duration
+  $('creditLink').hidden=playing
   icon('play',playing?'pause':end?'replay':'play',playing?'暂停漫游':end?'重新播放':'播放漫游')
   $('play').setAttribute('aria-pressed',String(playing))
   if(!playing||!enabled){music.pause();return}
@@ -376,6 +382,13 @@ async function boot(){
  function open(id){pause();$(id).showModal()}
  $('directory').onclick=()=>open('places')
  $('info').onclick=$('story').onclick=()=>open('about')
+ function showCredits(){
+  if(exporting||$('copyright').open)return
+  $('licenses').open=false
+  open('copyright')
+  $('copyright').scrollTop=0
+ }
+ $('creditLink').onclick=$('aboutWork').onclick=showCredits
  $('export').onclick=()=>{
   if(exporting)return
   $('score').checked=enabled
@@ -399,6 +412,10 @@ async function boot(){
   else if(!document.hidden&&pausedAuto){pausedAuto=false;start()}
  }
  const resolutions=all('[name=size]')
+ // Wait for both encoders before offering the choice. A late probe must
+ // never override a resolution the user has already selected.
+ resolutions.forEach(el=>el.disabled=true)
+ $('render').disabled=true
  Promise.all(resolutions.map(el=>encoderFor(+el.value))).then(configs=>{
   resolutions.forEach((el,i)=>el.disabled=!configs[i])
   const choice=touch||innerWidth<720?1:0
@@ -456,6 +473,8 @@ async function boot(){
  function openPlace(){
   if(exporting)return
   const hash=location.hash.slice(1),egg=hash==='thinker'
+  if(hash==='copyright'){showCredits();return}
+  if($('copyright').open)$('copyright').close()
   const i=scenes.findIndex(s=>s.slug===(egg?'culture':hash==='garden'?'pavilion':hash))
   if(i>=0){
    jump(i)
