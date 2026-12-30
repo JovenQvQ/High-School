@@ -1,0 +1,65 @@
+# 濂溪区第一中学 · 学府校区
+
+从学府路的校名石墙走进去，跟着背书包的同学穿过弘毅广场，再拐进至真楼前的连廊。
+
+**[下载离线网页](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-offline.html)**　·　[1080p 成片](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4)　·　[720p 分享版](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4)　·　[镜头总览](学府校区·镜头总览.jpg)
+
+![学府校区的三维导览首页](docs/campus.jpg)
+
+这是以江西省九江市濂溪区第一中学学府校区为原型的个人三维作品。全片 **2 分钟**，包括 **17 站**、四段第一人称步行和夕阳下的校园全景。模型、动画、音乐、环境声和 MP4 导出功能都在一个 HTML 文件里。
+
+## 从学生视角出发
+
+下载上方的离线网页，在支持 WebGL 2 的浏览器中打开。点击右上角的「学生视角」可连看四段步行镜头，约 30 秒。拖动画面可以转头，滚轮或双指缩放，点指南针回正。行走时点「退出步行」可回到出发前的位置。
+
+![穿过校门、沿广场步道行走、穿过教学连廊、转进楼间庭院](docs/first-person.jpg)
+
+| 影片位置 | 路线 | 画面 |
+| --- | --- | --- |
+| 00:00–00:12 | 全景与校门 | 从空中看教学区，沿学府路靠近校名石墙 |
+| 00:12–00:27 | **走进校门、树荫小径** | 从左侧通道进校，经过绿篱，望向花坛和旗杆 |
+| 00:27–00:45 | 弘毅广场、弘毅楼、初中部 | 西侧至真楼、至善楼、至美楼 |
+| 00:45–01:00 | **教学连廊、楼间庭院** | 从双排圆柱下走过，转进至真楼和至善楼之间 |
+| 01:00–01:07 | 高中部 | 东侧启智楼、明智楼、睿智楼 |
+| 01:07–01:25 | 学生公寓、三味堂、武韵馆 | 宿舍的拱廊、食堂的门厅和演出会场 |
+| 01:25–01:46 | 篮球场、乒乓球场、足球场 | 篮下运球、球台特写和中圈练习 |
+| 01:46–02:00 | 集体跑操与尾声 | 两队同学跑过直道，镜头在夕阳中升起 |
+
+用空格播放或暂停，用左右方向键换站。点「地点目录」或缩略图直达场景。进入初中部或高中部后，点楼名近看门牌。点标题下的文字可读地点介绍。
+
+## 生成视频
+
+在桌面版 Chrome 中点「导出视频」，选择分辨率、字幕和声音。等进度结束后点「保存到本地」。网页始终按预设完整路线导出，临时转头、缩放和选站不会改变视频。浏览器缺少 H.264 编码能力时，可直接下载已生成的影片。
+
+| 版本 | 网页 | 成片 |
+| --- | --- | --- |
+| v3 · 120 秒 | [当前版](index.html) | [1080p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-1080p.mp4) · [720p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v3-720p.mp4) |
+| v2 · 90 秒 | [教学与运动版](archive/v2/) | [1080p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v2-1080p.mp4) · [720p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v2-720p.mp4) |
+| v1 · 60 秒 | [初版](archive/v1/) | [1080p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v1-1080p.mp4) · [720p](https://github.com/Jiangwen-Dong/High-School/releases/download/v3.0.0/xuefu-v1-720p.mp4) |
+
+所有影片都在 [GitHub Releases](https://github.com/Jiangwen-Dong/High-School/releases/tag/v3.0.0)，并附有 [SHA-256 校验值](docs/SHA256SUMS.txt)。克隆仓库可直接打开三版网页。
+
+## 实景参考与模型范围
+
+[校方照片及参考资料](docs/references.md)记录了楼名、庭院和道路的核对依据。布局参考 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的地图数据和 Esri 卫星影像。实景照片与卫星图只用作对照，未嵌入场景。建筑尺寸、步道和景观是艺术化还原，未经实地测绘。
+
+食堂名“三味堂”沿用校友回忆。公寓旧照中的两块楼牌疑为“志洁楼”“行芳楼”，楼名和男女生分配未能确认。乒乓球台的位置、数量及运动场队列为示意。
+
+## 本地开发
+
+使用 Node.js 20 或更新版本。浏览器测试默认使用 macOS 的 Google Chrome，其他平台可通过 `CHROME` 指定可执行文件路径。
+
+```sh
+npm ci
+npm run build
+npm test
+npm run test:walk
+npm run render
+```
+
+- `src/tour.js` 定义机位、文案、步行节奏与时间线。`src/app.js` 处理交互，`src/film.js` 负责字幕与视频封装。
+- `src/wings.js`、`src/ground.js`、`src/precinct.js` 分别处理教学楼与连廊、校园地面、道路和庭院。其他模型见 `src/`。
+- `assets/` 含原始配乐、环境声、混音、字体及第三方许可。配乐和环境声由 Sound 生成。更新混音时先执行 `npm run mix`，该步骤需要 FFmpeg，可通过 `FFMPEG` 指定路径。已有的 AAC 可直接打包。
+- `scripts/check.cjs` 检查交互、步行和跑道，截图与导出的影片保存在 `output/`。详见[复核记录](docs/verification.md)。
+
+网页使用 [Three.js](assets/Three-LICENSE.txt)、[mp4-muxer](assets/MP4-LICENSE.txt) 与[马善政字体子集](assets/OFL.txt)。版权及许可说明也已嵌入 HTML。

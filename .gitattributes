@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.wav binary
+*.aac binary
+*.woff2 binary
+*.jpg binary
+
+# Bundles contain generated shader strings and third-party notices.
+index.html -diff linguist-generated=true

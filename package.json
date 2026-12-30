@@ -1,0 +1,21 @@
+{
+  "name": "lianxi-campus-tour",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "render": "node scripts/check.cjs movie",
+    "test": "node scripts/check.cjs verify",
+    "test:walk": "node scripts/check.cjs follow",
+    "mix": "node scripts/mix.cjs"
+  },
+  "dependencies": {
+    "three": "0.174.0",
+    "mp4-muxer": "5.2.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

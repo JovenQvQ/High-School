@@ -1,0 +1,17 @@
+# OS metadata and developer settings
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.local
+*.log
+.vscode/
+.idea/
+# Build tools and verification images
+node_modules/
+output/
+# Full video files are distributed as GitHub Release attachments.
+*.mp4
+# Local audio editor state, not needed for playback or building.
+*.dat
+*.latents
